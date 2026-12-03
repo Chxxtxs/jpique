@@ -209,7 +209,8 @@ def main():
     html = plantilla.replace("__SNAPSHOT__", datos).replace("__APP_VERSION__", version)
     cabecera = ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
                 '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-                '<meta name="theme-color" content="#0d1418">\n'
+                '<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">\n'
+                '<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">\n'
                 '<meta name="mobile-web-app-capable" content="yes">\n'
                 '<meta name="apple-mobile-web-app-capable" content="yes">\n'
                 '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'

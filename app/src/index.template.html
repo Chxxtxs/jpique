@@ -1,39 +1,40 @@
 <title>jPique</title>
 <meta name="description" content="Mareas, vedas, tallas y cuotas para pesca recreativa en todo Chile.">
-<link rel="stylesheet" href="lib/fuentes.css">
 <style>
 /* Layout: una columna tipo teléfono (máx. 520px), barra de pestañas fija abajo; tarjetas solo donde hay un dato que decidir. */
 :root {
-  --bg: #f4f6f7;
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --line: #dde3e6;
-  --fg: #142026;
-  --muted: #5b6b73;
-  --accent: #d9531e;      /* naranjo boya */
-  --accent-soft: #fbe6dc;
-  --sea: #1f6f8b;
-  --sea-soft: #d8eaf1;
-  --ok: #1d7a4a;  --ok-soft: #dcf1e5;
-  --warn: #9a6700; --warn-soft: #fbefcf;
-  --bad: #b42318;  --bad-soft: #fbe1de;
-  --font-display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
-  --font-data: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --line: #e2e8f0;
+  --fg: #0f172a;
+  --muted: #64748b;
+  --accent: #0e7490;      /* azul mar: selección, acción y curva de marea */
+  --accent-soft: #e0f2f6;
+  --on-accent: #ffffff;
+  --sea: #0e7490;
+  --sea-soft: #e0f2f6;
+  --ok: #15803d;  --ok-soft: #dcfce7;
+  --warn: #b45309; --warn-soft: #fef3c7;
+  --bad: #b91c1c;  --bad-soft: #fee2e2;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-display);
+  --font-data: var(--font-display);
   --r: 14px;
+  --r-sm: 10px;
   --moon: #ece4c3; /* luna iluminada: el mismo tono en ambos temas */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d1418; --surface: #152027; --line: #24333b; --fg: #e6edf0; --muted: #8fa1a9;
-    --accent: #ff7a45; --accent-soft: #3a2218; --sea: #5fb4d3; --sea-soft: #15303b;
-    --ok: #4fc483; --ok-soft: #12301f; --warn: #e7b445; --warn-soft: #33290f; --bad: #ff7b6e; --bad-soft: #3b1714;
+    --bg: #0b1220; --surface: #111a2b; --line: #1f2a3d; --fg: #e5ebf3; --muted: #94a3b8;
+    --accent: #2bb3c9; --accent-soft: #0f2e36; --on-accent: #0b1220; --sea: #2bb3c9; --sea-soft: #0f2e36;
+    --ok: #4ade80; --ok-soft: #0f2e1d; --warn: #fbbf24; --warn-soft: #33270b; --bad: #f87171; --bad-soft: #3a1416;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d1418; --surface: #152027; --line: #24333b; --fg: #e6edf0; --muted: #8fa1a9;
-  --accent: #ff7a45; --accent-soft: #3a2218; --sea: #5fb4d3; --sea-soft: #15303b;
-  --ok: #4fc483; --ok-soft: #12301f; --warn: #e7b445; --warn-soft: #33290f; --bad: #ff7b6e; --bad-soft: #3b1714;
+  --bg: #0b1220; --surface: #111a2b; --line: #1f2a3d; --fg: #e5ebf3; --muted: #94a3b8;
+  --accent: #2bb3c9; --accent-soft: #0f2e36; --on-accent: #0b1220; --sea: #2bb3c9; --sea-soft: #0f2e36;
+  --ok: #4ade80; --ok-soft: #0f2e1d; --warn: #fbbf24; --warn-soft: #33270b; --bad: #f87171; --bad-soft: #3a1416;
   color-scheme: dark;
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -43,7 +44,7 @@ html, body { background: var(--bg); color: var(--fg); }
 body { font-family: var(--font-body); font-size: 15px; line-height: 1.5; margin: 0; -webkit-font-smoothing: antialiased; }
 .app { max-width: 520px; margin: 0 auto; padding-inline: 16px; padding-block: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) calc(84px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
-h2 { font-size: 22px; font-weight: 700; }
+h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
 h3 { font-size: 16px; font-weight: 600; }
 p { margin: 0; }
 a { color: var(--sea); text-underline-offset: 2px; }
@@ -55,8 +56,10 @@ html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 button, label.back { touch-action: manipulation; }
 textarea.search, input.search, select.search { width: 100%; padding: 10px 14px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-.label { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+::selection { background: var(--accent-soft); color: var(--fg); }
+html { caret-color: var(--accent); scrollbar-color: var(--line) transparent; accent-color: var(--accent); }
+.num { font-variant-numeric: tabular-nums; }
+.label { font-size: 13px; color: var(--muted); font-weight: 500; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
@@ -66,16 +69,15 @@ textarea.search, input.search, select.search { width: 100%; padding: 10px 14px; 
 .top { position: sticky; top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); z-index: 5; background: var(--bg); padding-block: 14px 10px; display: flex; align-items: center; gap: 10px; }
 /* Franja bajo la barra de estado del celular (app nativa de pantalla completa): tapa lo que pasa por debajo al hacer scroll */
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); background: var(--bg); z-index: 6; }
-.brand { font-family: var(--font-display); font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 19px; letter-spacing: -0.02em; color: var(--accent); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .brand svg { color: var(--accent); }
-.spot-btn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.spot-btn { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 9px 12px; font-size: 14px; font-weight: 500; cursor: pointer; }
 .spot-btn #spot-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.icon-btn { flex: none; width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
+.icon-btn { flex: none; width: 38px; height: 38px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; }
 
 /* Tarjetas y chips */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
-.chip::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .chip.ok { color: var(--ok); background: var(--ok-soft); }
 .chip.warn { color: var(--warn); background: var(--warn-soft); }
 .chip.bad { color: var(--bad); background: var(--bad-soft); }
@@ -86,30 +88,34 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 
 /* Hoy */
 .hero { padding-block: 6px 0; display: flex; flex-direction: column; gap: 6px; }
-.hero h1 { font-size: 30px; line-height: 1.1; font-weight: 700; }
-.verdict { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
-.dot-big { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; }
-.dot-big.ok { background: var(--ok-soft); color: var(--ok); }
-.dot-big.warn { background: var(--warn-soft); color: var(--warn); }
-.dot-big.bad { background: var(--bad-soft); color: var(--bad); }
-.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-radius: 10px; overflow: hidden; margin-top: 14px; }
-.metric { background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.metric b { font-family: var(--font-data); font-weight: 500; font-size: 17px; }
+.hero h1 { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
+.hero > .label { order: 1; font-size: 14px; }
+.hero > :not(h1):not(.label) { order: 2; }
+.verdict { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.mod { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.valor { font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+.valor.md { font-size: 22px; }
+.list.flat { border: 0; border-radius: 0; background: none; }
+.list.flat .row { padding-inline: 0; }
+.extremos { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.extremos .pasada { color: var(--muted); }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.metric { background: var(--bg); border-radius: var(--r-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.metric b { font-weight: 700; font-size: 28px; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .metric span { font-size: 12px; color: var(--muted); }
-.tide-next { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.tide-next .card { padding: 14px; }
-.tide-next b { font-family: var(--font-data); font-size: 22px; font-weight: 500; display: block; }
+.metrics.sm .metric b { font-size: 20px; }
 /* Columnas lado a lado: título, valor y detalle quedan en la misma fila en todas las columnas,
    aunque un título ocupe dos líneas (pasa con la letra grande del teléfono) */
 @supports (grid-template-rows: subgrid) {
-  .metrics, .tide-next { grid-auto-rows: auto; }
-  .metric, .tide-next .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 2px; align-content: start; }
-  .metric > :first-child, .tide-next .card > :first-child { align-self: end; }
+  .metrics { grid-auto-rows: auto; }
+  .metric { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 2px; align-content: start; }
+  .metric > :first-child { align-self: end; }
 }
 .list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
 .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; width: 100%; cursor: pointer; }
 .row:first-child { border-top: 0; }
 .row:hover { background: var(--bg); }
+.row.card { gap: 14px; }
 .row .thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: none; background: var(--sea-soft); }
 .row .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .row .txt strong { font-weight: 600; }
@@ -118,14 +124,14 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 
 /* Mareas */
 .days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-.days button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; min-width: 54px; }
-.days button small { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.days button b { font-family: var(--font-data); font-weight: 500; font-size: 16px; }
-.days button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.days button[aria-pressed="true"] small { color: var(--bg); opacity: 0.75; }
+.days button { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-sm); padding: 7px 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; min-width: 54px; }
+.days button small { font-size: 12px; color: var(--muted); }
+.days button b { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.days button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.days button[aria-pressed="true"] small { color: var(--on-accent); opacity: 0.85; }
 .chart { width: 100%; height: auto; display: block; }
-.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
-.tbl th { text-align: left; font-weight: 600; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--line); }
 .tbl td { padding: 10px 6px; border-bottom: 1px solid var(--line); }
 .tbl tr:last-child td { border-bottom: 0; }
 .tbl .r { text-align: right; }
@@ -133,25 +139,25 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .hours { display: grid; grid-auto-flow: column; grid-auto-columns: 52px; gap: 0; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
 .hours div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; border-left: 1px solid var(--line); font-size: 12px; }
 .hours div:first-child { border-left: 0; }
-.hours b { font-family: var(--font-data); font-weight: 500; font-size: 13px; }
+.hours b { font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
 .bar-w { width: 8px; border-radius: 3px; background: var(--sea); }
 
 /* Especies */
-.search { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; }
+.search { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 16px; }
 .search input { border: 0; background: none; outline: none; flex: 1; min-width: 0; font-size: 15px; }
-.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
-.seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--muted); }
-.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg { display: inline-flex; background: var(--line); border-radius: var(--r-sm); padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .sp { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; cursor: pointer; text-align: left; padding: 0; display: flex; flex-direction: column; }
 .sp:hover { border-color: var(--muted); }
 .ph { aspect-ratio: 4 / 3; width: 100%; max-width: 100%; object-fit: cover; display: block; background: var(--sea-soft); }
 .ph-empty { aspect-ratio: 4 / 3; width: 100%; display: grid; place-items: center; background: var(--sea-soft); color: var(--sea); font-size: 12px; text-align: center; padding: 10px; }
 .sp .b { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.sp .b strong { font-family: var(--font-display); font-size: 16px; font-weight: 600; line-height: 1.2; }
+.sp .b strong { font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
 .sp .b em { font-size: 12.5px; color: var(--muted); }
 .kv { display: flex; gap: 10px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
-.kv b { color: var(--fg); font-family: var(--font-data); font-weight: 500; }
+.kv b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Ficha */
 .sheet { position: fixed; inset: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) 0 0 0; z-index: 20; background: var(--bg); overflow-y: auto; }
@@ -175,7 +181,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .sp .phw .n { position: absolute; right: 8px; bottom: 8px; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgba(10, 18, 22, .6); color: #fff; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
 .facts > div { background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.facts b { font-family: var(--font-data); font-weight: 500; font-size: 16px; }
+.facts b { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
 .facts .wide { grid-column: 1 / -1; }
 ul.clean { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 .callout { border-radius: var(--r); padding: 12px 14px; font-size: 14px; }
@@ -183,7 +189,7 @@ ul.clean { margin: 0; padding-left: 18px; display: flex; flex-direction: column;
 .callout.warn { background: var(--warn-soft); }
 .callout.info { background: var(--sea-soft); }
 .callout.accent { background: var(--accent-soft); }
-.back { align-self: flex-start; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 14px 7px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-weight: 500; }
+.back { align-self: flex-start; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-sm); padding: 7px 14px 7px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-weight: 500; }
 
 /* Fuentes */
 .src { display: flex; flex-direction: column; gap: 10px; }
@@ -192,7 +198,7 @@ ul.clean { margin: 0; padding-left: 18px; display: flex; flex-direction: column;
 .src-item .h { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
 details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
 details > summary { cursor: pointer; padding: 14px 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
-details > summary::after { content: "+"; font-family: var(--font-data); color: var(--muted); }
+details > summary::after { content: "+"; color: var(--muted); font-size: 18px; line-height: 1; }
 details[open] > summary::after { content: "–"; }
 details > .in { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 
@@ -201,11 +207,10 @@ details > .in { padding: 0 16px 16px; display: flex; flex-direction: column; gap
 .tabs-in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .tabs button { border: 0; background: none; padding: 9px 0 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; color: var(--muted); cursor: pointer; min-width: 0; }
 .tabs button > span { max-width: 100%; padding-inline: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -0.01em; }
-.tabs button[aria-current="page"] { color: var(--fg); }
-.tabs button[aria-current="page"] svg { color: var(--accent); }
+.tabs button[aria-current="page"] { color: var(--accent); font-weight: 600; }
 .tipfila { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: start; font-size: 14px; }
 .tipfila > .label { padding-top: 2px; }
-.tag { display: inline-block; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--sea-soft); color: var(--sea); font-weight: 500; }
+.tag { display: inline-block; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--sea-soft); color: var(--sea); font-weight: 600; }
 details > summary { align-items: center; flex-wrap: wrap; }
 details > summary::after { margin-left: auto; }
 /* Etiquetas: si el texto no cabe (tarjetas angostas, letra grande), baja de línea dentro de la etiqueta en vez de salirse */
@@ -219,7 +224,8 @@ details > summary::after { margin-left: auto; }
 .foot { font-size: 12px; color: var(--muted); padding-block: 24px 8px; }
 @keyframes confeti { to { transform: translateY(340px) rotate(540deg); opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .view { animation: fade .18s ease-out; }
+  .view { animation: fade .18s cubic-bezier(.16, 1, .3, 1); }
+  .days button, .seg button, .tabs button { transition: background-color .15s ease-out, color .15s ease-out; }
   @keyframes fade { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
 @media (max-width: 360px) { .grid { grid-template-columns: 1fr; } .metrics { grid-template-columns: 1fr 1fr; } }
@@ -683,10 +689,10 @@ function lunaHTML(spot, D, di) {
   const sale = ev.find(e => e.k === "sale"), pone = ev.find(e => e.k === "pone");
   const semana = [...Array(7)].map((_, i) => { const d = addDays(D.t0, i), x = lunaNoche(d, spot); return { i, d, x }; });
   return `<section class="card stack">
-    <span class="label">Luna</span>
+    <h2 class="mod">Luna</h2>
     ${(() => { const F = lunaFase(ymdDate(ymd)); return `<div style="display:flex;gap:14px;align-items:center">${lunaSVG(F.age, 60)}
-      <div class="stack" style="gap:2px"><h2>${H(F.nombre)}</h2><span class="small muted"><span class="num">${Math.round(F.illum * 100)}%</span> iluminada · ${Math.round(F.age)} días de su ciclo</span></div></div>`; })()}
-    <div class="metrics" style="margin-top:4px">
+      <div class="stack" style="gap:2px"><p class="valor md">${H(F.nombre)}</p><span class="small muted"><span class="num">${Math.round(F.illum * 100)}%</span> iluminada · ${Math.round(F.age)} días de su ciclo</span></div></div>`; })()}
+    <div class="metrics sm" style="margin-top:4px">
       <div class="metric"><span>Luz esta noche</span><b>${Math.round(N.luz * 100)}%</b><span>${N.tipo.replace("Noche ", "")}</span></div>
       <div class="metric"><span>Sale la luna</span><b>${sale ? hm(sale.h) : "—"}</b><span>${sale ? "" : "no sale hoy"}</span></div>
       <div class="metric"><span>Se pone</span><b>${pone ? hm(pone.h) : "—"}</b><span>${pone ? "" : "no se pone hoy"}</span></div>
@@ -719,8 +725,8 @@ function detalleHora(A, h) {
     ["Fase lunar", A.fase, A.fase >= 0.66 ? "cerca de luna nueva o llena" : A.fase >= 0.33 ? "fase intermedia" : "cerca de cuarto"],
   ];
   const v = A.horas[h], k = v >= 60 ? "ok" : v >= 35 ? "warn" : "bad";
-  return `<div class="stack" style="gap:8px;background:var(--bg);border-radius:10px;padding:12px">
-    <div class="sec-head"><strong class="num">${String(h).padStart(2, "0")}:00 – ${String((h + 1) % 24).padStart(2, "0")}:00</strong><span class="chip ${k}">${v}/100</span></div>
+  return `<div class="stack" style="gap:8px;border-top:1px solid var(--line);padding-top:12px">
+    <div class="sec-head"><strong class="num">${String(h).padStart(2, "0")}:00 – ${String((h + 1) % 24).padStart(2, "0")}:00</strong><span class="num" style="color:var(--${k});font-weight:700">${v}<span class="muted" style="font-weight:500">/100</span></span></div>
     ${filas.map(([n, val, t]) => `<div style="display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-size:13.5px">
       <span class="muted">${n}</span><span style="display:flex;gap:8px;align-items:center;min-width:0"><span style="flex:none;width:44px;height:6px;border-radius:3px;background:var(--line);overflow:hidden"><span style="display:block;height:100%;width:${Math.round(val * 100)}%;background:var(--accent)"></span></span><span style="min-width:0">${H(t)}${val >= 0.15 ? ` <span class="muted">(${nivel(val)})</span>` : ""}</span></span></div>`).join("")}
   </div>`;
@@ -734,15 +740,15 @@ function actividadHTML(spot, D, di, horaSel, nowH) {
   const bars = A.horas.map((v, h) => `<g data-hora="${h}" style="cursor:pointer" role="button" aria-label="${String(h).padStart(2, "0")}:00, actividad ${v} de 100">
     <rect x="${(pl + h * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${Hh}" fill="${h === hs ? "var(--line)" : "transparent"}" opacity="${h === hs ? 0.6 : 1}"/>
     <rect x="${(pl + h * bw + 1.5).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${(Hh - pb - y(v)).toFixed(1)}" rx="2" fill="${mejores.has(h) ? "var(--accent)" : "var(--sea)"}" opacity="${h === hs ? 1 : mejores.has(h) ? 0.9 : 0.4}"/></g>`).join("");
-  const ticks = [0, 3, 6, 9, 12, 15, 18, 21].map(h => `<text x="${(pl + (h + 0.5) * bw).toFixed(1)}" y="${Hh - 6}" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="var(--font-data)">${String(h).padStart(2, "0")}</text>`).join("");
+  const ticks = [0, 3, 6, 9, 12, 15, 18, 21].map(h => `<text x="${(pl + (h + 0.5) * bw).toFixed(1)}" y="${Hh - 6}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-data)">${String(h).padStart(2, "0")}</text>`).join("");
   const lunaEv = A.ev.filter(e => e.k !== "nadir").sort((a, b) => a.h - b.h).map(e => `${{ sale: "sale", cenit: "en lo alto", pone: "se pone" }[e.k]} ${hm(e.h)}`).join(" · ");
   return `<section class="card stack">
-    <div class="sec-head"><div class="stack" style="gap:2px"><span class="label">Actividad de peces</span><h2>${A.nivel.txt}</h2></div><span class="chip ${A.nivel.k}">${H(A.luna.nombre)}</span></div>
+    <div class="stack" style="gap:2px"><h2 class="mod">Actividad de peces</h2><p class="valor md">${A.nivel.txt}</p></div>
     <svg class="chart" viewBox="0 0 ${W} ${Hh}" aria-label="Actividad estimada de peces por hora. Toca una hora para ver el detalle.">${bars}${ticks}</svg>
     <p class="small muted" style="margin-top:-4px">Toca una barra para ver por qué esa hora es buena o mala.</p>
     ${detalleHora(A, hs)}
-    ${A.vent.length ? `<span class="label">Mejores horarios</span>` : ""}
-    ${A.vent.length ? `<div class="list">${A.vent.map(v => `<button class="row" data-hora="${v.hpico}" title="Ver condiciones a las ${hm(v.hpico)}"><span class="num" style="font-weight:600;min-width:98px">${hm(v.ini)}–${hm(v.fin)}</span><span class="txt"><span style="white-space:normal">${H(v.razones.join(", ") || "varios factores a favor")}</span></span></button>`).join("")}</div>` : ""}
+    ${A.vent.length ? `<h3 class="mod" style="margin-top:4px">Mejores horarios</h3>` : ""}
+    ${A.vent.length ? `<div class="list flat">${A.vent.map(v => `<button class="row" data-hora="${v.hpico}" title="Ver condiciones a las ${hm(v.hpico)}"><span class="num" style="font-weight:600;min-width:98px">${hm(v.ini)}–${hm(v.fin)}</span><span class="txt"><span style="white-space:normal">${H(v.razones.join(", ") || "varios factores a favor")}</span></span></button>`).join("")}</div>` : ""}
     <p class="small muted">Luna: ${lunaEv || "sin salida ni puesta este día"}. Estimación tradicional que combina teoría solunar${D.m ? ", movimiento de la marea" : ""} y luz del amanecer y atardecer. Es una guía, no una medición.</p>
   </section>`;
 }
@@ -776,6 +782,7 @@ const ICON = {
   capturas: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   tips: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
 };
+const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const svgI = (p, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const TABS = [["hoy", "Hoy"], ["mareas", "Mareas"], ["especies", "Especies"], ["capturas", "Capturas"], ["tips", "Tips"], ["normas", "Normas"]];
 
@@ -812,10 +819,14 @@ function vHoy() {
     const ex = D.ext.filter(e => e.ymd === dia);
     const ahoraT = (Date.now() - medianocheCL(D.t0)) / 3.6e6, pasada = (e) => esHoy && e.t < ahoraT;
     const prox = esHoy ? D.ext.find(e => e.t >= ahoraT) : null, cf = coefMarea(D, di);
-    mareaHTML = `<section class="stack"><div class="sec-head"><h3>Mareas de ${cuando.replace(/^el /, "")}</h3><button class="row" style="width:auto;padding:0;color:var(--sea);font-size:14px" data-go="mareas">Ver curva →</button></div>
-      ${prox ? `<div class="callout info" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span><strong>${prox.tipo} en ${enCuanto(Math.round((prox.t - ahoraT) * 60))}</strong><br><span class="small muted">a las ${prox.hora} · ${fmtH(prox.h)}</span></span><span class="small" style="text-align:right">${ahoraT < prox.t && D.ext.indexOf(prox) > 0 && D.ext[D.ext.indexOf(prox) - 1].h < prox.h ? "Marea subiendo ↑" : "Marea bajando ↓"}</span></div>` : ""}
-      <div class="tide-next">${ex.map(e => `<div class="card" ${pasada(e) ? 'style="opacity:.5"' : ""}><span class="label">${e.tipo}${pasada(e) ? " · ya pasó" : ""}</span><b>${e.hora}</b><span class="small muted num">${fmtH(e.h)}</span></div>`).join("")}</div>
-      ${cf ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px"><span><span class="label">Coeficiente de marea</span><br><span class="small muted">${H(cf.txt)} · diferencia de ${cf.rango.toFixed(2)} m entre pleamar y bajamar</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><b class="num" style="font-size:24px;font-weight:500">${cf.c}</b><span class="chip ${cf.k}" style="font-size:11px">${cf.c >= 90 ? "más movimiento" : cf.c <= 50 ? "poco movimiento" : "normal"}</span></span></div>` : ""}</section>`;
+    const sube = prox && D.ext.indexOf(prox) > 0 && D.ext[D.ext.indexOf(prox) - 1].h < prox.h;
+    mareaHTML = `<section class="card stack">
+      <div class="sec-head"><h2 class="mod">Marea de ${cuando.replace(/^el /, "")}</h2><button class="row" style="width:auto;padding:0;gap:2px;border-top:0;color:var(--sea);font-size:14px" data-go="mareas">Tabla de 7 días ${CHEV}</button></div>
+      ${prox ? `<p class="valor md">${prox.tipo} en ${enCuanto(Math.round((prox.t - ahoraT) * 60))}</p><p class="small muted" style="margin-top:-8px">Marea ${sube ? "subiendo" : "bajando"} · a las <span class="num">${prox.hora}</span>, <span class="num">${fmtH(prox.h)}</span></p>` : ""}
+      ${curvaMarea(D, di, now)}
+      <div class="extremos">${ex.map(e => `<span class="${pasada(e) ? "pasada" : ""}">${e.tipo} <b class="num">${e.hora}</b> <span class="num muted">${fmtH(e.h)}</span></span>`).join("")}</div>
+      ${cf ? `<p class="small muted">Coeficiente <b class="num" style="color:var(--fg)">${cf.c}</b> · ${H(cf.txt.toLowerCase())}, ${cf.c >= 90 ? "más movimiento de agua" : cf.c <= 50 ? "poco movimiento de agua" : "movimiento normal"}</p>` : ""}
+    </section>`;
   }
   const horasHTML = `<div class="seg" role="group" aria-label="Hora" style="display:flex;overflow-x:auto;scrollbar-width:none;margin-top:14px">
     ${esHoy ? `<button type="button" data-hora="ahora" aria-pressed="${ahora}">Ahora</button>` : ""}
@@ -831,8 +842,7 @@ function vHoy() {
 
     <section class="card">
       <div class="verdict">
-        <div class="dot-big ${em.k}">${svgI(em.k === "ok" ? '<path d="M5 12l5 5 9-10"/>' : em.k === "warn" ? '<path d="M12 7v6M12 17h.01"/>' : '<path d="M6 6l12 12M18 6L6 18"/>', 24)}</div>
-        <div><span class="label">${esMar(spot) ? "Estado del mar" : "Condiciones"} ${ahora ? "ahora" : `${cuando} a las ${String(hora).padStart(2, "0")}:00`}</span><h2>${em.txt}</h2><p class="small muted">Por ${em.por}.</p></div>
+        <h2 class="mod">${esMar(spot) ? "Estado del mar" : "Condiciones"} ${ahora ? "ahora" : `${cuando} a las ${String(hora).padStart(2, "0")}:00`}</h2><p class="valor">${em.txt}</p><span class="chip ${em.k}">Por ${em.por}</span>
       </div>
       ${horasHTML}
       <div class="metrics">
@@ -843,9 +853,9 @@ function vHoy() {
       </div>
     </section>
 
-    ${actividadHTML(spot, D, di, hora, now.h)}
-
     ${mareaHTML}
+
+    ${actividadHTML(spot, D, di, hora, now.h)}
 
     ${lunaHTML(spot, D, di)}
 
@@ -854,12 +864,13 @@ function vHoy() {
       ${cerradas.length ? `<div class="callout bad"><strong>${cerradas.length === 1 ? "1 especie no se puede pescar" : cerradas.length + " especies no se pueden pescar"} ${cuando}.</strong> Si la capturas, devuélvela viva al agua.</div>` : `<div class="callout info">No hay especies en veda ${cuando} para este tipo de agua.</div>`}
       <div class="list">${[...cerradas, ...devol].map(x => rowSp(x.s, x.e)).join("")}</div>
       ${esMar(spot) ? `<p class="small muted">${MAX_MAR}</p>` : `<p class="small muted">En ríos, lagos y embalses no se puede pescar de noche a menos de 500 m de una desembocadura (21:00 a 06:00).</p>`}
-      <button class="row card" style="justify-content:space-between;border:1px solid var(--line);border-radius:var(--r)" data-go="especies"><span><strong>¿Qué pesqué?</strong><br><span class="small muted">Busca por nombre o mira las fotos</span></span><span style="color:var(--accent)">→</span></button>
     </section>
 
-    ${ruletaCard()}
-
-    ${licCard(spot, hoyDate)}
+    <div class="list">
+      <button class="row" style="justify-content:space-between" data-go="especies"><span class="txt"><strong>¿Qué pesqué?</strong><span>Busca por nombre o mira las fotos</span></span><span style="color:var(--muted);flex:none">${CHEV}</span></button>
+      ${ruletaCard()}
+      ${licCard(spot, hoyDate)}
+    </div>
 
     ${anuncioHTML()}
   </div>`;
@@ -882,6 +893,33 @@ function notaEstacion(D) {
   const t = `Estas mareas se calculan con las mediciones del mareógrafo de ${e.n} (UHSLC), a ${e.km} km de este lugar.`;
   return t + (e.km <= 60 ? " La hora puede variar unos minutos." : e.km <= 250 ? " La hora y la altura pueden variar en este lugar." : " Está lejos del mareógrafo: úsala solo como referencia.");
 }
+// Curva de marea de un día, con la hora actual marcada (Hoy y Mareas)
+function curvaMarea(D, di, now) {
+  const ex = D.ext, dia = addDays(D.t0, di);
+  const serie = D.m.sea_level_height_msl;
+  const all = serie.filter(v => v != null); const lo = Math.min(...all), hi = Math.max(...all);
+  const W = 340, Hh = 160, pl = 34, pr = 8, pt = 22, pb = 26;
+  const x = (h) => pl + (h / 24) * (W - pl - pr), y = (v) => pt + (1 - (v - lo) / (hi - lo)) * (Hh - pt - pb);
+  const pts = []; for (let h = 0; h <= 24; h++) { const v = serie[di * 24 + h]; if (v != null) pts.push([x(h), y(v)]); }
+  const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const area = path + ` L${pts[pts.length - 1][0].toFixed(1)} ${Hh - pb} L${pts[0][0].toFixed(1)} ${Hh - pb} Z`;
+  const delDia = ex.filter(e => e.ymd === dia);
+  const nowX = dia === now.ymd ? x(now.h + 0.5) : null;
+  const ticks = [0, 6, 12, 18, 24];
+  const yt = [lo, 0, hi].filter((v, i, a) => a.indexOf(v) === i && (i !== 1 || (v > lo + 0.1 && v < hi - 0.1)));
+  const sr = D.w.sunrise[di].slice(11), ss = D.w.sunset[di].slice(11);
+  const sx = (t) => { const [h, m] = t.split(":").map(Number); return x(h + m / 60); };
+  return `<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Curva de marea del día">
+    <rect x="${pl}" y="${pt}" width="${(sx(sr) - pl).toFixed(1)}" height="${Hh - pt - pb}" fill="var(--line)" opacity=".45"/>
+    <rect x="${sx(ss).toFixed(1)}" y="${pt}" width="${(W - pr - sx(ss)).toFixed(1)}" height="${Hh - pt - pb}" fill="var(--line)" opacity=".45"/>
+    ${yt.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="${v === 0 ? "0" : "2 3"}"/><text x="${pl - 6}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--font-data)">${v.toFixed(1)}</text>`).join("")}
+    ${ticks.map(h => `<text x="${x(h).toFixed(1)}" y="${Hh - 8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--font-data)">${String(h % 24).padStart(2, "0")}h</text>`).join("")}
+    <path d="${area}" fill="var(--sea)" opacity=".14"/>
+    <path d="${path}" fill="none" stroke="var(--sea)" stroke-width="2"/>
+    ${nowX ? `<line x1="${nowX.toFixed(1)}" x2="${nowX.toFixed(1)}" y1="${pt}" y2="${Hh - pb}" stroke="var(--accent)" stroke-width="1.5"/><text x="${nowX.toFixed(1)}" y="${pt - 3}" text-anchor="middle" font-size="11" fill="var(--accent)" font-family="var(--font-body)" font-weight="600">ahora</text>` : ""}
+    ${delDia.map(e => { const hx = x(e.t - di * 24), hy = y(e.h); return `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="3.5" fill="var(--surface)" stroke="var(--sea)" stroke-width="2"/><text x="${Math.min(Math.max(hx, pl + 14), W - pr - 14).toFixed(1)}" y="${(e.tipo === "Pleamar" ? hy - 8 : hy + 15).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--fg)" font-family="var(--font-data)">${e.hora}</text>`; }).join("")}
+  </svg>`;
+}
 function vMareas() {
   const spot = SPOTS.find(s => s.id === st.spot), D = datos(spot), now = nowCL();
   const horaSel = st.hora ?? (st.dia === idxHoy(D, now) ? now.h : null);
@@ -891,29 +929,8 @@ function vMareas() {
     <div class="callout info">${D.m ? sinMareaTxt(D) : "En ríos, lagos y embalses no hay marea."} Abajo tienes la actividad de peces, la luna y el viento hora a hora.</div>${activ}${lunaHTML(spot, D, st.dia)}${horas(D, st.dia)}</div>`;
   const ex = D.ext;
   const dia = addDays(D.t0, st.dia);
-  const serie = D.m.sea_level_height_msl;
-  const all = serie.filter(v => v != null); const lo = Math.min(...all), hi = Math.max(...all);
-  const W = 340, Hh = 160, pl = 34, pr = 8, pt = 22, pb = 26;
-  const x = (h) => pl + (h / 24) * (W - pl - pr), y = (v) => pt + (1 - (v - lo) / (hi - lo)) * (Hh - pt - pb);
-  const pts = []; for (let h = 0; h <= 24; h++) { const v = serie[st.dia * 24 + h]; if (v != null) pts.push([x(h), y(v)]); }
-  const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
-  const area = path + ` L${pts[pts.length - 1][0].toFixed(1)} ${Hh - pb} L${pts[0][0].toFixed(1)} ${Hh - pb} Z`;
   const delDia = ex.filter(e => e.ymd === dia);
-  const nowX = dia === now.ymd ? x(now.h + 0.5) : null;
-  const ticks = [0, 6, 12, 18, 24];
-  const yt = [lo, 0, hi].filter((v, i, a) => a.indexOf(v) === i && (i !== 1 || (v > lo + 0.1 && v < hi - 0.1)));
-  const sr = D.w.sunrise[st.dia].slice(11), ss = D.w.sunset[st.dia].slice(11);
-  const sx = (t) => { const [h, m] = t.split(":").map(Number); return x(h + m / 60); };
-  const chart = `<svg class="chart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Curva de marea del día">
-    <rect x="${pl}" y="${pt}" width="${(sx(sr) - pl).toFixed(1)}" height="${Hh - pt - pb}" fill="var(--line)" opacity=".45"/>
-    <rect x="${sx(ss).toFixed(1)}" y="${pt}" width="${(W - pr - sx(ss)).toFixed(1)}" height="${Hh - pt - pb}" fill="var(--line)" opacity=".45"/>
-    ${yt.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="${v === 0 ? "0" : "2 3"}"/><text x="${pl - 6}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--muted)" font-family="var(--font-data)">${v.toFixed(1)}</text>`).join("")}
-    ${ticks.map(h => `<text x="${x(h).toFixed(1)}" y="${Hh - 8}" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="var(--font-data)">${String(h % 24).padStart(2, "0")}h</text>`).join("")}
-    <path d="${area}" fill="var(--sea)" opacity=".14"/>
-    <path d="${path}" fill="none" stroke="var(--sea)" stroke-width="2"/>
-    ${nowX ? `<line x1="${nowX.toFixed(1)}" x2="${nowX.toFixed(1)}" y1="${pt}" y2="${Hh - pb}" stroke="var(--accent)" stroke-width="1.5"/><text x="${nowX.toFixed(1)}" y="${pt - 3}" text-anchor="middle" font-size="9.5" fill="var(--accent)" font-family="var(--font-body)" font-weight="600">ahora</text>` : ""}
-    ${delDia.map(e => { const hx = x(e.t - st.dia * 24), hy = y(e.h); return `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="3.5" fill="var(--surface)" stroke="var(--sea)" stroke-width="2"/><text x="${Math.min(Math.max(hx, pl + 14), W - pr - 14).toFixed(1)}" y="${(e.tipo === "Pleamar" ? hy - 8 : hy + 15).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--fg)" font-family="var(--font-data)">${e.hora}</text>`; }).join("")}
-  </svg>`;
+  const chart = curvaMarea(D, st.dia, now);
   return `<div class="stack-lg view">
     <section class="hero"><span class="label">Mareas · ${H(spot.nombre)}</span><h1>Tabla de 7 días</h1>${badge(D, false)}</section>
     ${diasHTML(D, now, true)}
@@ -1011,14 +1028,14 @@ const aguasOk = (spot) => {
   return esMar(spot) ? mar || !dulce : dulce || !mar;
 };
 function licCard(spot, hoy) {
-  if (!LIC) return `<button class="row card" style="border:1px solid var(--line);border-radius:var(--r);gap:14px" data-lic>
-      <span class="dot-big warn" style="width:40px;height:40px">${svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/>', 20)}</span>
-      <span class="txt"><strong>Agrega tu licencia de pesca</strong><span style="white-space:normal">Sube el PDF de Sernapesca y te avisamos antes de que venza. Queda guardada solo en este teléfono.</span></span><span style="color:var(--accent)">→</span></button>`;
+  if (!LIC) return `<button class="row" data-lic>
+      <span style="color:var(--warn);flex:none">${svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/>', 22)}</span>
+      <span class="txt"><strong>Agrega tu licencia de pesca</strong><span style="white-space:normal">Sube el PDF de Sernapesca y te avisamos antes de que venza. Queda guardada solo en este teléfono.</span></span><span style="color:var(--muted);flex:none">${CHEV}</span></button>`;
   const e = licEstado(hoy), ok = aguasOk(spot);
-  return `<button class="row card" style="border:1px solid var(--line);border-radius:var(--r);gap:14px;align-items:flex-start" data-lic>
-      <span class="dot-big ${!ok ? "bad" : e.k}" style="width:40px;height:40px">${svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/>', 20)}</span>
+  return `<button class="row" style="align-items:flex-start" data-lic>
+      <span style="color:var(--${!ok ? "bad" : e.k});flex:none">${svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/>', 22)}</span>
       <span class="txt"><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><strong>Mi licencia</strong><span class="chip ${e.k}">${H(e.txt)}</span></span>
-      <span style="white-space:normal">${!ok ? `Tu licencia es para ${H(LIC.aguas.toLowerCase())} y este lugar es ${esMar(spot) ? "de mar" : "de agua dulce"}: aquí no te sirve.` : H(e.det)}</span></span><span style="color:var(--accent)">→</span></button>`;
+      <span style="white-space:normal">${!ok ? `Tu licencia es para ${H(LIC.aguas.toLowerCase())} y este lugar es ${esMar(spot) ? "de mar" : "de agua dulce"}: aquí no te sirve.` : H(e.det)}</span></span><span style="color:var(--muted);flex:none">${CHEV}</span></button>`;
 }
 
 function loadScript(src) { return new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("No se pudo cargar " + src)); document.head.appendChild(s); }); }
@@ -1081,7 +1098,7 @@ function abrirLicencia(aviso = "") {
   const fecha = (s) => s ? (([y, m, d]) => `${d}/${m}/${y}`)(s.split("-")) : "—";
   el.innerHTML = `<div class="sheet-in">
     <button class="back" type="button" data-close>${svgI('<path d="M15 6l-6 6 6 6"/>', 18)}Volver</button>
-    <div class="stack" style="gap:6px"><span class="label">Documento</span><h1 style="font-size:28px">Mi licencia de pesca</h1></div>
+    <h1 style="font-size:28px">Mi licencia de pesca</h1>
     ${LIC ? `
       <div class="callout ${e.k === "bad" ? "bad" : e.k === "warn" ? "warn" : "info"}"><strong>${H(e.txt)}.</strong> ${H(e.det)}${e.k === "bad" ? ` <a href="${SERNA_LIC}" target="_blank" rel="noopener">Renovar en Sernapesca</a>` : ""}</div>
       ${aviso ? `<div class="callout warn small">${H(aviso)}</div>` : ""}
@@ -1158,7 +1175,7 @@ function vNormas() {
         <p class="muted">Res. Ex. N.° 332/2011 y N.° 493/2026.</p></div></details>
     </div>
     ${versionHTML()}
-    <button class="row card" style="justify-content:space-between;border:1px solid var(--line);border-radius:var(--r)" data-go="fuentes"><span><strong>Créditos y fuentes de datos</strong><br><span class="small muted">De dónde sale cada dato, licencias y privacidad</span></span><span style="color:var(--accent)">→</span></button>
+    <button class="row card" style="justify-content:space-between;border:1px solid var(--line);border-radius:var(--r)" data-go="fuentes"><span><strong>Créditos y fuentes de datos</strong><br><span class="small muted">De dónde sale cada dato, licencias y privacidad</span></span><span style="color:var(--muted);flex:none">${CHEV}</span></button>
   </div>`;
 }
 
@@ -1189,7 +1206,6 @@ const FUENTES = [
   { g: "Programas y tipografías", items: [
     { n: "pdf.js (Mozilla)", d: "Lee el PDF de tu licencia, dentro del celular.", l: "Apache 2.0", lu: "https://www.apache.org/licenses/LICENSE-2.0", u: "https://github.com/mozilla/pdf.js" },
     { n: "JSZip", d: "Arma las copias de seguridad y las carpetas descargables.", l: "MIT", lu: "https://github.com/Stuk/jszip/blob/main/LICENSE.markdown", u: "https://stuk.github.io/jszip/" },
-    { n: "Familjen Grotesk, IBM Plex Sans e IBM Plex Mono", d: "Tipografías de Google Fonts, incluidas en la app.", l: "SIL Open Font License", lu: "https://openfontlicense.org", u: "https://fonts.google.com" },
     { n: "Capacitor (Ionic)", d: "Convierte la app en una app nativa de Android.", l: "MIT", lu: "https://github.com/ionic-team/capacitor/blob/main/LICENSE", u: "https://capacitorjs.com" },
   ]},
 ];
@@ -1219,7 +1235,7 @@ function anuncioHTML() {
     const url = urlSegura(a.enlace);
     return `<aside class="card" style="display:flex;gap:12px;align-items:center;padding:12px 14px" aria-label="Aviso">
       ${a.imagen ? `<img src="${H(/^https:/.test(a.imagen) ? a.imagen : ANUNCIO_BASE + a.imagen)}" alt="Logo de ${H(a.titulo)}" style="width:84px;height:70px;object-fit:contain;flex:none">` : ""}
-      <span class="txt" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start"><span class="label" style="font-size:10.5px">${H(a.etiqueta || "Auspicia")}</span><strong>${H(a.titulo)}</strong>${a.texto ? `<span class="small muted">${H(a.texto)}</span>` : ""}
+      <span class="txt" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start"><strong>${H(a.titulo)}</strong><span class="small muted">${H(a.etiqueta || "Auspicia")}</span>${a.texto ? `<span class="small muted">${H(a.texto)}</span>` : ""}
       ${url ? `<a class="back" href="${H(url)}" target="_blank" rel="noopener sponsored" style="text-decoration:none;font-size:14px;margin-top:8px;padding:6px 14px">${H(a.boton || "Ver")}</a>` : ""}</span>
     </aside>`;
   }
@@ -1366,7 +1382,7 @@ function abrirFormCarpeta(id = null) {
   const f = id ? CARP.find(x => x.id === id) : null; FORM_FOTOS = [];
   const lugarSel = f ? (f.spot || "otro") : st.spot;
   mostrarSheet(`${btnVolver(f ? `data-carp="${f.id}"` : "data-close", "Cancelar")}
-    <div class="stack" style="gap:6px"><span class="label">Bitácora</span><h1 style="font-size:28px">${f ? "Editar carpeta" : "Nueva carpeta"}</h1></div>
+    <h1 style="font-size:28px">${f ? "Editar carpeta" : "Nueva carpeta"}</h1>
     <form id="carp-form" class="stack" novalidate>
       <label class="stack" style="gap:4px"><span class="label">Nombre</span><input id="carp-nombre" class="search" style="border-radius:10px" placeholder="Pesca con mi hijo" value="${H(f ? f.nombre : "")}" autocomplete="off"></label>
       <label class="stack" style="gap:4px"><span class="label">Fecha</span><input id="carp-fecha" type="date" class="search" style="border-radius:10px" value="${H(f ? f.fecha || "" : nowCL().ymd)}"></label>
@@ -1398,7 +1414,7 @@ function verCarpeta(id, aviso = "") {
   const fs = fotosDe(f), caps = capsDe(f.id);
   mostrarSheet(`${btnVolver("data-close", "Mis capturas")}
     ${aviso ? `<div class="callout info small">${H(aviso)}</div>` : ""}
-    <div class="stack" style="gap:6px"><span class="label" style="display:inline-flex;gap:6px;align-items:center">${svgI(ICO.carpeta, 14)}Carpeta</span><h1 style="font-size:28px">${H(f.nombre)}</h1>
+    <div class="stack" style="gap:6px"><h1 style="font-size:28px">${H(f.nombre)}</h1><span class="label" style="display:inline-flex;gap:6px;align-items:center">${svgI(ICO.carpeta, 14)}Carpeta</span>
       <p class="muted">${H([fechaCorta(f.fecha), f.lugar].filter(Boolean).join(" · "))}</p>${f.notas ? `<p>${H(f.notas)}</p>` : ""}</div>
     <div class="grid">
       <label class="back" style="cursor:pointer;justify-content:center">${svgI(ICO.galeria, 18)}Agregar fotos<input id="carp-galeria" type="file" accept="image/*" multiple hidden></label>
@@ -1472,7 +1488,7 @@ function abrirFormCaptura(carpetaId = null) {
   const spotSel = carp ? (carp.spot || "otro") : st.spot;
   const opts = (m) => ESPECIES.filter(s => s.medio === m).map(s => `<option value="${s.id}">${H(s.nombre)}</option>`).join("");
   mostrarSheet(`${btnVolver(carp ? `data-carp="${carp.id}"` : "data-close", "Cancelar")}
-    <div class="stack" style="gap:6px"><span class="label">${carp ? H(carp.nombre) : "Bitácora"}</span><h1 style="font-size:28px">Nueva captura</h1></div>
+    <div class="stack" style="gap:6px"><h1 style="font-size:28px">Nueva captura</h1><span class="label">${carp ? H(carp.nombre) : "Bitácora"}</span></div>
     ${selectorFotos()}
     <form id="cap-form" class="stack" novalidate>
       <label class="stack" style="gap:4px"><span class="label">Especie</span>
@@ -1665,13 +1681,13 @@ function ruletaSVG() {
   </div>`;
 }
 function ruletaCard() {
-  return `<button type="button" class="row card" data-ruleta style="border:1px solid var(--line);border-radius:var(--r);gap:14px">
-    <span class="dot-big warn" style="width:40px;height:40px;background:var(--accent-soft);color:var(--accent)">${svgI('<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4M12 12 5.5 16"/>', 20)}</span>
-    <span class="txt"><strong>La ruleta: ¿salgo a pescar?</strong><span style="white-space:normal">Gira y consigue tu permiso supremo.</span></span><span style="color:var(--accent)">→</span></button>`;
+  return `<button type="button" class="row" data-ruleta>
+    <span style="color:var(--accent);flex:none">${svgI('<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4M12 12 5.5 16"/>', 20)}</span>
+    <span class="txt"><strong>La ruleta: ¿salgo a pescar?</strong><span style="white-space:normal">Gira y consigue tu permiso supremo.</span></span><span style="color:var(--muted);flex:none">${CHEV}</span></button>`;
 }
 function abrirRuleta() {
   mostrarSheet(`${btnVolver("data-close", "Volver")}
-    <div class="stack" style="gap:6px"><span class="label">Juego</span><h1 style="font-size:28px">¿Salgo a pescar?</h1>
+    <div class="stack" style="gap:6px"><h1 style="font-size:28px">¿Salgo a pescar?</h1><span class="label">Juego</span>
       <p class="muted small">Gira la ruleta. Probabilidad oficial de ganar: 15 % (3 casillas de 20). Intentos infinitos. Estadísticamente, hoy es tu día.</p></div>
     ${ruletaSVG()}
     <button type="button" class="back" data-girar id="rul-btn" ${BTN_FUERTE}>Girar la ruleta</button>
@@ -2012,7 +2028,7 @@ function seleccionarLugar(id) {
 }
 function abrirLugares() {
   mostrarSheet(`${btnVolver("data-close", "Cerrar")}
-    <div class="stack" style="gap:6px"><span class="label">Lugar de pesca</span><h1 style="font-size:28px">¿Dónde pescas?</h1>
+    <div class="stack" style="gap:6px"><h1 style="font-size:28px">¿Dónde pescas?</h1><span class="label">Lugar de pesca</span>
       <p class="muted small">Elige cualquier lugar de Chile, de Arica a Magallanes. No tiene que ser donde estás ahora.</p></div>
     <label class="search">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 18)}<input id="lug-q" type="search" placeholder="Busca un lugar o una región" autocomplete="off" aria-label="Buscar lugar"></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">

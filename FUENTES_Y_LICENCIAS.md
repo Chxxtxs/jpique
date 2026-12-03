@@ -24,7 +24,6 @@ Registro de dónde sale cada dato de la app. Revisado el 5 de octubre de 2026.
 |---|---|---|---|
 | [pdf.js](https://github.com/mozilla/pdf.js) 3.11.174 | Leer el PDF de la licencia (incluido en `app/lib/`) | Apache 2.0 | $0 |
 | [JSZip](https://stuk.github.io/jszip/) 3.10.1 | Copias de seguridad y descargar carpetas (incluido en `app/lib/`) | MIT | $0 |
-| Familjen Grotesk, IBM Plex Sans, IBM Plex Mono ([Google Fonts](https://fonts.google.com/)) | Tipografías (incluidas en `app/lib/fuentes/`, con su licencia en `app/lib/OFL.txt`) | SIL Open Font License 1.1 | $0 |
 | [Capacitor](https://capacitorjs.com/) 8 y sus plugins App, Browser, Filesystem, Geolocation, Haptics y Share | App nativa para Android (`movil/`) | MIT | $0 |
 
 ## Publicación

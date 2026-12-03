@@ -1,0 +1,640 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T15:45:43+00:00",
+  "title": "Design System: jPique",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Niebla",
+        "canonical": "#f8fafc",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Blanco Tarjeta",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Borde Pizarra",
+        "canonical": "#e2e8f0",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Tinta Pizarra",
+        "canonical": "#0f172a",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Gris Pizarra",
+        "canonical": "#64748b",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Azul Mar",
+        "canonical": "#0e7490",
+        "tonalRamp": [
+          "#164e63",
+          "#155e75",
+          "#0e7490",
+          "#0891b2",
+          "#2bb3c9",
+          "#67d4e3",
+          "#bfeaf2",
+          "#e0f2f6"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Espuma",
+        "canonical": "#e0f2f6",
+        "tonalRamp": [
+          "#164e63",
+          "#155e75",
+          "#0e7490",
+          "#0891b2",
+          "#2bb3c9",
+          "#67d4e3",
+          "#bfeaf2",
+          "#e0f2f6"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "Tinta sobre acento",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#94a3b8",
+          "#e2e8f0",
+          "#f8fafc"
+        ]
+      },
+      "ok": {
+        "role": "secondary",
+        "displayName": "Verde Permitido",
+        "canonical": "#15803d",
+        "tonalRamp": [
+          "#14532d",
+          "#166534",
+          "#15803d",
+          "#16a34a",
+          "#4ade80",
+          "#86efac",
+          "#bbf7d0",
+          "#dcfce7"
+        ]
+      },
+      "ok-soft": {
+        "role": "secondary",
+        "displayName": "Verde Permitido suave",
+        "canonical": "#dcfce7",
+        "tonalRamp": [
+          "#14532d",
+          "#166534",
+          "#15803d",
+          "#16a34a",
+          "#4ade80",
+          "#86efac",
+          "#bbf7d0",
+          "#dcfce7"
+        ]
+      },
+      "warn": {
+        "role": "secondary",
+        "displayName": "Ámbar Cuidado",
+        "canonical": "#b45309",
+        "tonalRamp": [
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fcd34d",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "warn-soft": {
+        "role": "secondary",
+        "displayName": "Ámbar Cuidado suave",
+        "canonical": "#fef3c7",
+        "tonalRamp": [
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fcd34d",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "bad": {
+        "role": "secondary",
+        "displayName": "Rojo Veda",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fca5a5",
+          "#fecaca",
+          "#fee2e2"
+        ]
+      },
+      "bad-soft": {
+        "role": "secondary",
+        "displayName": "Rojo Veda suave",
+        "canonical": "#fee2e2",
+        "tonalRamp": [
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fca5a5",
+          "#fecaca",
+          "#fee2e2"
+        ]
+      },
+      "moon": {
+        "role": "neutral",
+        "displayName": "Luna",
+        "canonical": "#ece4c3",
+        "tonalRamp": [
+          "#4a4430",
+          "#6b6244",
+          "#8c815a",
+          "#ada072",
+          "#c9bc8e",
+          "#ece4c3",
+          "#f4efdc",
+          "#faf8ee"
+        ]
+      },
+      "bg-dark": {
+        "role": "neutral",
+        "displayName": "Niebla (oscuro)",
+        "canonical": "#0b1220",
+        "tonalRamp": [
+          "#060b14",
+          "#0b1220",
+          "#111a2b",
+          "#1f2a3d",
+          "#334155",
+          "#64748b",
+          "#94a3b8",
+          "#e5ebf3"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Blanco Tarjeta (oscuro)",
+        "canonical": "#111a2b",
+        "tonalRamp": [
+          "#060b14",
+          "#0b1220",
+          "#111a2b",
+          "#1f2a3d",
+          "#334155",
+          "#64748b",
+          "#94a3b8",
+          "#e5ebf3"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Borde Pizarra (oscuro)",
+        "canonical": "#1f2a3d",
+        "tonalRamp": [
+          "#060b14",
+          "#0b1220",
+          "#111a2b",
+          "#1f2a3d",
+          "#334155",
+          "#64748b",
+          "#94a3b8",
+          "#e5ebf3"
+        ]
+      },
+      "fg-dark": {
+        "role": "neutral",
+        "displayName": "Tinta Pizarra (oscuro)",
+        "canonical": "#e5ebf3",
+        "tonalRamp": [
+          "#060b14",
+          "#0b1220",
+          "#111a2b",
+          "#1f2a3d",
+          "#334155",
+          "#64748b",
+          "#94a3b8",
+          "#e5ebf3"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Gris Pizarra (oscuro)",
+        "canonical": "#94a3b8",
+        "tonalRamp": [
+          "#060b14",
+          "#0b1220",
+          "#111a2b",
+          "#1f2a3d",
+          "#334155",
+          "#64748b",
+          "#94a3b8",
+          "#e5ebf3"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Azul Mar (oscuro)",
+        "canonical": "#2bb3c9",
+        "tonalRamp": [
+          "#164e63",
+          "#155e75",
+          "#0e7490",
+          "#0891b2",
+          "#2bb3c9",
+          "#67d4e3",
+          "#bfeaf2",
+          "#e0f2f6"
+        ]
+      },
+      "accent-soft-dark": {
+        "role": "primary",
+        "displayName": "Espuma (oscuro)",
+        "canonical": "#0f2e36",
+        "tonalRamp": [
+          "#164e63",
+          "#155e75",
+          "#0e7490",
+          "#0891b2",
+          "#2bb3c9",
+          "#67d4e3",
+          "#bfeaf2",
+          "#e0f2f6"
+        ]
+      },
+      "on-accent-dark": {
+        "role": "primary",
+        "displayName": "Tinta sobre acento (oscuro)",
+        "canonical": "#0b1220",
+        "tonalRamp": [
+          "#060b14",
+          "#0b1220",
+          "#111a2b",
+          "#1f2a3d",
+          "#334155",
+          "#64748b",
+          "#94a3b8",
+          "#e5ebf3"
+        ]
+      },
+      "ok-dark": {
+        "role": "secondary",
+        "displayName": "Verde Permitido (oscuro)",
+        "canonical": "#4ade80",
+        "tonalRamp": [
+          "#14532d",
+          "#166534",
+          "#15803d",
+          "#16a34a",
+          "#4ade80",
+          "#86efac",
+          "#bbf7d0",
+          "#dcfce7"
+        ]
+      },
+      "ok-soft-dark": {
+        "role": "secondary",
+        "displayName": "Verde Permitido suave (oscuro)",
+        "canonical": "#0f2e1d",
+        "tonalRamp": [
+          "#14532d",
+          "#166534",
+          "#15803d",
+          "#16a34a",
+          "#4ade80",
+          "#86efac",
+          "#bbf7d0",
+          "#dcfce7"
+        ]
+      },
+      "warn-dark": {
+        "role": "secondary",
+        "displayName": "Ámbar Cuidado (oscuro)",
+        "canonical": "#fbbf24",
+        "tonalRamp": [
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fcd34d",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "warn-soft-dark": {
+        "role": "secondary",
+        "displayName": "Ámbar Cuidado suave (oscuro)",
+        "canonical": "#33270b",
+        "tonalRamp": [
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#fbbf24",
+          "#fcd34d",
+          "#fde68a",
+          "#fef3c7"
+        ]
+      },
+      "bad-dark": {
+        "role": "secondary",
+        "displayName": "Rojo Veda (oscuro)",
+        "canonical": "#f87171",
+        "tonalRamp": [
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fca5a5",
+          "#fecaca",
+          "#fee2e2"
+        ]
+      },
+      "bad-soft-dark": {
+        "role": "secondary",
+        "displayName": "Rojo Veda suave (oscuro)",
+        "canonical": "#3a1416",
+        "tonalRamp": [
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#f87171",
+          "#fca5a5",
+          "#fecaca",
+          "#fee2e2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Nombre del lugar y veredicto del estado del mar."
+      },
+      "metric": {
+        "displayName": "Métrica",
+        "purpose": "Cifras del estado del mar (ola, viento, temperatura) y totales de capturas; 28px, tabulares."
+      },
+      "metric-sm": {
+        "displayName": "Métrica secundaria",
+        "purpose": "Cifras de apoyo en celdas de métricas chicas, como la tarjeta Luna; 20px, tabulares."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de sección y valor mediano."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de bloque y nombres de especie."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto general y filas."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nombre de cada tarjeta y de cada campo, en tipo oración y gris."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Subtítulos de métricas, insignias, pestañas y créditos."
+      }
+    },
+    "shadows": [
+      {
+        "name": "segmento-elegido",
+        "value": "0 1px 3px rgba(15, 23, 42, .12)",
+        "purpose": "Opción activa del control segmentado; única sombra del sistema."
+      }
+    ],
+    "motion": [
+      {
+        "name": "entrada-vista",
+        "value": "180ms cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Aparición de cada vista: opacidad .4 a 1 y 4px hacia arriba."
+      },
+      {
+        "name": "estado-control",
+        "value": "150ms ease-out",
+        "purpose": "Color y fondo de días, segmentos y pestañas."
+      },
+      {
+        "name": "puntos-carrusel",
+        "value": "200ms",
+        "purpose": "Ancho y color del punto activo del carrusel."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "Todo el movimiento vive dentro de prefers-reduced-motion: no-preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "angosto",
+        "value": "360px"
+      },
+      {
+        "name": "columna",
+        "value": "520px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Tarjeta Estado del mar",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Tarjeta de datos: nombre en Label gris, veredicto grande, pastilla de estado y tres métricas en celdas niebla.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-mod\">Estado del mar ahora</h2><p class=\"ds-valor\">Bueno</p><span class=\"ds-chip ds-ok\">Por ola</span><div class=\"ds-metrics\"><div class=\"ds-metric\"><span>Ola</span><b>1.2 m</b><span>cada 11 s</span></div><div class=\"ds-metric\"><span>Viento</span><b>14</b><span>km/h SO</span></div><div class=\"ds-metric\"><span>Temperatura</span><b>17°</b><span>aire</span></div></div></section>",
+      "css": ":host{--bg:#f8fafc;--surface:#fff;--line:#e2e8f0;--fg:#0f172a;--muted:#64748b;--accent:#0e7490;--accent-soft:#e0f2f6;--on-accent:#fff;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--fg)} .ds-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:360px}.ds-mod{font-size:13px;font-weight:500;color:var(--muted);margin:0}.ds-chip{display:inline-flex;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;line-height:1.25}.ds-ok{color:var(--ok);background:var(--ok-soft)}.ds-warn{color:var(--warn);background:var(--warn-soft)}.ds-bad{color:var(--bad);background:var(--bad-soft)}.ds-valor{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:0}.ds-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;width:100%}.ds-metric{background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.ds-metric b{font-size:28px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.ds-metric span{font-size:12px;color:var(--muted)}"
+    },
+    {
+      "name": "Lista con filas",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Lista en tarjeta con filas divididas; estado a la derecha o chevron SVG para navegar.",
+      "html": "<div class=\"ds-list\"><button class=\"ds-row\"><span class=\"ds-txt\"><strong>Corvina</strong><span>Talla mínima 35 cm</span></span><span class=\"ds-chip ds-bad\">Veda</span></button><button class=\"ds-row\"><span class=\"ds-txt\"><strong>¿Qué pesqué?</strong><span>Busca por nombre o mira las fotos</span></span><span class=\"ds-chev\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg></span></button></div>",
+      "css": ":host{--bg:#f8fafc;--surface:#fff;--line:#e2e8f0;--fg:#0f172a;--muted:#64748b;--accent:#0e7490;--accent-soft:#e0f2f6;--on-accent:#fff;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--fg)} .ds-chip{display:inline-flex;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;line-height:1.25}.ds-ok{color:var(--ok);background:var(--ok-soft)}.ds-warn{color:var(--warn);background:var(--warn-soft)}.ds-bad{color:var(--bad);background:var(--bad-soft)}.ds-list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:360px}.ds-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;width:100%;cursor:pointer;font:inherit;color:inherit;font-size:15px}.ds-row:first-child{border-top:0}.ds-row:hover{background:var(--bg)}.ds-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.ds-txt{flex:1;min-width:0;display:flex;flex-direction:column}.ds-txt strong{font-weight:600}.ds-txt span{font-size:13px;color:var(--muted)}.ds-chev{color:var(--muted);display:flex}"
+    },
+    {
+      "name": "Pastillas de estado",
+      "kind": "chip",
+      "refersTo": "chip-ok",
+      "description": "Solo para estado: permitido, devolver, veda.",
+      "html": "<div class=\"ds-wrap\"><span class=\"ds-chip ds-ok\">Se puede pescar</span><span class=\"ds-chip ds-warn\">Devolver</span><span class=\"ds-chip ds-bad\">Veda</span></div>",
+      "css": ":host{--bg:#f8fafc;--surface:#fff;--line:#e2e8f0;--fg:#0f172a;--muted:#64748b;--accent:#0e7490;--accent-soft:#e0f2f6;--on-accent:#fff;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--fg)} .ds-chip{display:inline-flex;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;line-height:1.25}.ds-ok{color:var(--ok);background:var(--ok-soft)}.ds-warn{color:var(--warn);background:var(--warn-soft)}.ds-bad{color:var(--bad);background:var(--bad-soft)}.ds-wrap{display:flex;gap:8px;flex-wrap:wrap}"
+    },
+    {
+      "name": "Tira de días",
+      "kind": "nav",
+      "refersTo": "day-button-selected",
+      "description": "Selector de día; el elegido se llena de azul mar con texto on-accent.",
+      "html": "<div class=\"ds-days\"><button aria-pressed=\"true\"><small>Hoy</small><b>3</b></button><button aria-pressed=\"false\"><small>Vie</small><b>4</b></button><button aria-pressed=\"false\"><small>Sáb</small><b>5</b></button><button aria-pressed=\"false\"><small>Dom</small><b>6</b></button></div>",
+      "css": ":host{--bg:#f8fafc;--surface:#fff;--line:#e2e8f0;--fg:#0f172a;--muted:#64748b;--accent:#0e7490;--accent-soft:#e0f2f6;--on-accent:#fff;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--fg)} .ds-days{display:flex;gap:6px}.ds-days button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;min-width:54px;display:flex;flex-direction:column;align-items:center;cursor:pointer;font:inherit;color:var(--fg);transition:background-color .15s ease-out,color .15s ease-out}.ds-days small{font-size:12px;color:var(--muted)}.ds-days b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.ds-days button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.ds-days button[aria-pressed=true] small{color:var(--on-accent);opacity:.85}.ds-days button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Control segmentado",
+      "kind": "button",
+      "refersTo": "segmented-selected",
+      "description": "Hora del día o Mar / Agua dulce; lleva la única sombra del sistema.",
+      "html": "<div class=\"ds-seg\"><button aria-pressed=\"true\">Ahora</button><button aria-pressed=\"false\">09:00</button><button aria-pressed=\"false\">12:00</button><button aria-pressed=\"false\">15:00</button></div>",
+      "css": ":host{--bg:#f8fafc;--surface:#fff;--line:#e2e8f0;--fg:#0f172a;--muted:#64748b;--accent:#0e7490;--accent-soft:#e0f2f6;--on-accent:#fff;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--fg)} .ds-seg{display:inline-flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}.ds-seg button{border:0;background:none;padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;transition:background-color .15s ease-out,color .15s ease-out}.ds-seg button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(15,23,42,.12)}.ds-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Barra de pestañas",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Fija abajo, íconos SVG de trazo; la activa en azul mar.",
+      "html": "<nav class=\"ds-tabs\"><button aria-current=\"page\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M2 12h2M20 12h2\"/></svg><span>Hoy</span></button><button><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M2 12c3-4 5-4 8 0s5 4 8 0\"/></svg><span>Mareas</span></button><button><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 12c4-6 12-6 16 0-4 6-12 6-16 0z\"/></svg><span>Especies</span></button></nav>",
+      "css": ":host{--bg:#f8fafc;--surface:#fff;--line:#e2e8f0;--fg:#0f172a;--muted:#64748b;--accent:#0e7490;--accent-soft:#e0f2f6;--on-accent:#fff;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--fg)} .ds-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);max-width:360px}.ds-tabs button{border:0;background:none;padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;transition:color .15s ease-out}.ds-tabs button[aria-current=page]{color:var(--accent);font-weight:600}.ds-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}"
+    },
+    {
+      "name": "Botón Volver",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Botón secundario blanco con borde y chevron SVG de trazo.",
+      "html": "<button class=\"ds-back\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 6l-6 6 6 6\"/></svg>Volver</button>",
+      "css": ":host{--bg:#f8fafc;--surface:#fff;--line:#e2e8f0;--fg:#0f172a;--muted:#64748b;--accent:#0e7490;--accent-soft:#e0f2f6;--on-accent:#fff;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--fg)} .ds-back{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 14px 7px 10px;display:inline-flex;gap:6px;align-items:center;font:inherit;font-weight:500;color:var(--fg);cursor:pointer}.ds-back:hover{background:var(--bg)}.ds-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Curva de marea",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Curva del día en azul mar, noche sombreada, extremos con hora y la marca de ahora.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-mod\">Marea de hoy</h2><p class=\"ds-v\">Pleamar en 2 h 10 min</p><svg viewBox=\"0 0 340 160\" width=\"100%\"><rect x=\"34\" y=\"22\" width=\"60\" height=\"112\" fill=\"var(--line)\" opacity=\".45\"/><rect x=\"280\" y=\"22\" width=\"52\" height=\"112\" fill=\"var(--line)\" opacity=\".45\"/><line x1=\"34\" x2=\"332\" y1=\"78\" y2=\"78\" stroke=\"var(--line)\"/><path d=\"M34 120 C80 120 90 40 130 40 S190 120 230 120 S290 40 332 50 L332 134 L34 134Z\" fill=\"var(--accent)\" opacity=\".14\"/><path d=\"M34 120 C80 120 90 40 130 40 S190 120 230 120 S290 40 332 50\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\"/><circle cx=\"130\" cy=\"40\" r=\"3.5\" fill=\"var(--surface)\" stroke=\"var(--accent)\" stroke-width=\"2\"/><circle cx=\"230\" cy=\"120\" r=\"3.5\" fill=\"var(--surface)\" stroke=\"var(--accent)\" stroke-width=\"2\"/><line x1=\"170\" x2=\"170\" y1=\"22\" y2=\"134\" stroke=\"var(--accent)\" stroke-width=\"1.5\"/><text x=\"170\" y=\"19\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"600\" fill=\"var(--accent)\">ahora</text><text x=\"34\" y=\"152\" font-size=\"11\" fill=\"var(--muted)\">00h</text><text x=\"183\" y=\"152\" text-anchor=\"middle\" font-size=\"11\" fill=\"var(--muted)\">12h</text><text x=\"332\" y=\"152\" text-anchor=\"end\" font-size=\"11\" fill=\"var(--muted)\">24h</text></svg><div class=\"ds-ext\"><span class=\"ds-p\">Bajamar <b>04:12</b> <i>0.4 m</i></span><span>Pleamar <b>10:30</b> <i>1.6 m</i></span></div></section>",
+      "css": ":host{--bg:#f8fafc;--surface:#fff;--line:#e2e8f0;--fg:#0f172a;--muted:#64748b;--accent:#0e7490;--accent-soft:#e0f2f6;--on-accent:#fff;--ok:#15803d;--ok-soft:#dcfce7;--warn:#b45309;--warn-soft:#fef3c7;--bad:#b91c1c;--bad-soft:#fee2e2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--fg)} .ds-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:360px}.ds-mod{font-size:13px;font-weight:500;color:var(--muted);margin:0}.ds-card{gap:12px;align-items:stretch}.ds-v{font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}.ds-ext{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.ds-ext b{font-variant-numeric:tabular-nums}.ds-ext i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}.ds-p{color:var(--muted)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El parte del día",
+    "overview": "**Creative North Star: \"El parte del día\"**\n\njPique se ve como la mejor app de su categoría (Apple Weather, Windy, Surfline, Fishbrain): el veredicto del día y las cifras clave arriba, y todo lo demás ordenado en tarjetas blancas y listas limpias. Es una sola columna de teléfono, clara por defecto, con un modo oscuro equivalente en azul noche. La densidad es media: cada tarjeta responde una pregunta (¿cómo está el mar?, ¿cuándo sube la marea?, ¿qué puedo llevarme?) y nada compite con la cifra.\n\nEl sistema es deliberadamente de estándar de categoría. La personalidad la ponen el azul mar, que marca selección, acción y la curva de marea, y la escala de cifras grandes y tabulares. Los colores de estado (verde, ámbar, rojo) aparecen solo cuando significan algo. Rechaza el tablero oscuro de cajitas con íconos en círculo, pastillas de colores y etiquetas en mayúsculas que reemplazó.",
+    "keyCharacteristics": [
+      "Claro por defecto; oscuro equivalente en azul noche, con los mismos roles.",
+      "Un solo acento, el azul mar; el estado lleva su propio color y nunca decora.",
+      "Fuente del sistema; cifras grandes, en negrita y con números tabulares.",
+      "Etiquetas en tipo oración, en gris, nunca en mayúsculas.",
+      "Tarjetas planas con borde de 1px; casi sin sombras.",
+      "Movimiento corto (150 a 200 ms), con salida suave y sin rebote."
+    ],
+    "rules": [
+      {
+        "name": "The Un Solo Azul Rule",
+        "body": "El azul mar es el único color de marca. Selección, acción y marea lo comparten; no se agrega un segundo acento.",
+        "section": "colors"
+      },
+      {
+        "name": "The El Color Es Estado Rule",
+        "body": "Verde, ámbar y rojo solo aparecen cuando el dato significa permitido, cuidado o prohibido. Ámbar no es «color de bajamar» ni decoración.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cifra Manda Rule",
+        "body": "En una tarjeta de datos la cifra es lo más grande; su nombre va arriba, chico y gris, y su unidad o detalle abajo, en gris.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tipo Oración Rule",
+        "body": "Ninguna etiqueta va en mayúsculas ni con espaciado ancho.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plano Por Defecto Rule",
+        "body": "Las superficies no llevan sombra. La única excepción es el segmento elegido.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do abrir cada tarjeta de datos con su nombre en Label gris (13px, 500) y la cifra debajo en Display o Métrica.",
+      "Do usar números tabulares en toda cifra, hora o altura.",
+      "Do marcar la selección con azul mar lleno y texto on-accent (días) o con azul mar en el texto (pestañas).",
+      "Do usar chevrones SVG de trazo (18px, gris) como señal de que una fila o enlace lleva a otra vista.",
+      "Do mantener las transiciones entre 150 y 200 ms con `cubic-bezier(.16, 1, .3, 1)` o ease-out, sin rebote, y apagarlas con reduced-motion.",
+      "Do dar a cada color de estado su pareja suave (ok/ok-soft, warn/warn-soft, bad/bad-soft) y usarla igual en ambos temas."
+    ],
+    "donts": [
+      "Don't poner etiquetas sobre el título (kickers o eyebrows): en encabezados y fichas el h1 va primero y la etiqueta (tipo y región, carpeta, «Juego», «Lugar de pesca») va debajo.",
+      "Don't usar la Métrica de 28px fuera de las cifras del estado del mar y los totales; las demás celdas usan la de 20px.",
+      "Don't anidar tarjetas: dentro de una tarjeta, usar celdas en tono niebla o una lista plana.",
+      "Don't usar pastillas para cosas que no son estado (categorías, carnadas, tipos de marea, licencias de datos).",
+      "Don't escribir etiquetas en mayúsculas ni con espaciado ancho.",
+      "Don't usar íconos dentro de círculos de color, glifos o emojis como íconos; los íconos son SVG de trazo.",
+      "Don't agregar sombras a tarjetas o botones.",
+      "Don't introducir un segundo color de acento ni usar ámbar, verde o rojo como decoración."
+    ]
+  }
+}
