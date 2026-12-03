@@ -13,6 +13,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write   # para mantener activas las tareas diarias (ver el último paso)
 
 concurrency:
   group: pages
@@ -35,6 +36,9 @@ jobs:
         # Si MET Norway o NOAA no responden, se publica con el último pronóstico guardado
         run: python app/src/construir.py || python app/src/construir.py --offline
 
+      - name: Revisar la app antes de publicarla
+        run: python app/src/revisar.py
+
       - name: Preparar el sitio
         run: |
           mkdir _site
@@ -50,3 +54,13 @@ jobs:
 
       - id: deploy
         uses: actions/deploy-pages@v4
+
+      # GitHub pausa las tareas diarias si el repositorio pasa 60 días sin cambios.
+      # Volver a activarlas cada día reinicia esa cuenta, así el pronóstico no se queda pegado.
+      - name: Mantener activas las tareas diarias
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT repos/${{ github.repository }}/actions/workflows/publicar.yml/enable || echo "::warning::No se pudo mantener activa la publicación diaria"
+          gh api -X PUT repos/${{ github.repository }}/actions/workflows/planilla.yml/enable || echo "::warning::No se pudo mantener activa la revisión de la planilla"

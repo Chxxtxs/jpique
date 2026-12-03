@@ -6,12 +6,12 @@ App gratuita para pesca recreativa en todo Chile, de Arica a Magallanes: mareas,
 
 1. Haces un cambio (en `app/src/index.template.html`, `app/anuncio.json`, las fotos, etc.).
 2. Lo subes a GitHub (`git add .`, `git commit -m "qué cambiaste"`, `git push`).
-3. GitHub publica la app sola en unos 2 minutos (pestaña **Actions**).
+3. GitHub revisa que el código no tenga errores y publica la app sola en unos 2 minutos (pestaña **Actions**). Si la revisión falla, no se publica nada y la versión anterior sigue funcionando.
 4. Quien tenga la app abierta ve el aviso **«Hay una versión nueva de la app → Actualizar»**. También pueden ir a **Normas → Versión de la app → Buscar actualización**. Sus capturas, carpetas y licencia no se borran.
 
 Además, todos los días a las 06:15 GitHub vuelve a armar la app con el pronóstico del día, para que funcione sin señal con datos frescos. Eso no muestra el aviso de versión nueva.
 
-> GitHub pausa las tareas diarias si el repositorio pasa 60 días sin cambios. Para reactivarlas: pestaña **Actions → Publicar app → Enable workflow**.
+> GitHub pausa las tareas diarias si el repositorio pasa 60 días sin cambios. La publicación diaria se vuelve a activar sola cada día para que eso no pase. Si aun así se pausa: pestaña **Actions → Publicar app → Enable workflow**.
 
 ## App para Android (APK nativo)
 
@@ -47,7 +47,7 @@ Luego abre http://localhost:5179 (o, desde el celular en la misma red Wi-Fi, la 
 
 | Qué | Cuándo | Cómo |
 |---|---|---|
-| Vedas, tallas y cuotas | Una vez al mes | Revisar la planilla de Sernapesca y editar `ESPECIES` en `app/src/index.template.html` |
+| Vedas, tallas y cuotas | Cuando llegue un aviso | GitHub revisa todos los días la página de Sernapesca y abre un aviso en **Issues** si hay una planilla nueva. Compárala con `ESPECIES` en `app/src/index.template.html`, pon el nombre del archivo nuevo en `app/src/planilla_revisada.txt` y cierra el aviso |
 | Tabla de mareas | Antes de 2029 | `pip install utide numpy` y `python app/src/mareas_chile.py` |
 | Lugares de pesca | Cuando quieras agregar uno | Editar `app/src/lugares.py` (nombre, región, tipo y coordenadas); el resto se asigna solo |
 | Registro de fuentes | Si cambian las fotos | `python app/src/registro_fuentes.py` |

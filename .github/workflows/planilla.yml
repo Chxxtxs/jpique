@@ -1,0 +1,56 @@
+# Revisa todos los días si Sernapesca publicó una planilla nueva de medidas de pesca recreativa.
+# Si el archivo publicado no es el que la app ya revisó (app/src/planilla_revisada.txt), abre un aviso
+# en la pestaña Issues. No cambia nada de la app: las vedas, tallas y cuotas se revisan a mano.
+# Cuando termines de revisar, pon el nombre del archivo nuevo en planilla_revisada.txt y cierra el aviso.
+name: Revisar planilla de Sernapesca
+
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 13:00 UTC = 10:00 en Chile (horario de verano)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Buscar la planilla publicada y avisar si cambió
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGINA: https://www.sernapesca.cl/manuales_y_publicaciones/temporadas-de-pesca-recreativa-en-chile/
+        run: |
+          revisada=$(tr -d '[:space:]' < app/src/planilla_revisada.txt)
+          publicada=$(curl -sfL --max-time 60 -A "jPique (github.com/${{ github.repository }})" "$PAGINA" \
+            | grep -oE 'https://[^"]*medidas_de_administracion_de_pesca_recreativa[^"]*\.xlsx' | sort -u | tail -1 || true)
+          if [ -z "$publicada" ]; then
+            echo "::warning::No se encontró la planilla en la página de Sernapesca (puede que la página haya cambiado)."
+            exit 0
+          fi
+          archivo=$(basename "$publicada")
+          echo "Publicada: $archivo · Revisada: $revisada"
+          if [ "$archivo" = "$revisada" ]; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          if gh issue list --state open --search "$archivo in:title" --json number --jq 'length' | grep -qv '^0$'; then
+            echo "Ya hay un aviso abierto para $archivo."
+            exit 0
+          fi
+          gh issue create --title "Sernapesca publicó una planilla nueva: $archivo" --body "$(cat <<EOF
+          Sernapesca publicó una versión nueva de las medidas de pesca recreativa:
+
+          $publicada
+
+          La app está revisada contra \`$revisada\`.
+
+          **Qué hacer:**
+          1. Descarga la planilla y compara vedas, tallas y cuotas con \`ESPECIES\` en \`app/src/index.template.html\`.
+          2. Actualiza la fecha de la planilla en la app (busca \`11-09-2026\` o la fecha anterior) y \`VERIFICADO\`.
+          3. Pon \`$archivo\` en \`app/src/planilla_revisada.txt\`, sube los cambios y cierra este aviso.
+          EOF
+          )"

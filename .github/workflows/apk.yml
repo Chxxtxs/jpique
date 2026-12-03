@@ -42,6 +42,9 @@ jobs:
       - name: Armar la app web que va dentro del APK
         run: python app/src/construir.py --offline
 
+      - name: Revisar la app antes de meterla al APK
+        run: python app/src/revisar.py
+
       - name: Pasar la app web y los plugins al proyecto Android
         working-directory: movil
         run: |
