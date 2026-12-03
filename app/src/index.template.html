@@ -2179,15 +2179,16 @@ async function actualizarNativo() {
   await CAP.WebView.setServerBasePath({ path: decodeURIComponent(uri.replace(/^file:\/\//, "")) }); // recarga la app desde la carpeta nueva
 }
 // Al abrir: si corre una versión bajada (bundles/...) y cargó bien, queda fija y se borran las anteriores.
-// Se decide por la carpeta en uso y no por una marca en localStorage: esa marca podía perderse al recargar
-// y entonces la app volvía a la versión del APK cada vez que se abría (y pedía actualizar de nuevo).
+// Filesystem.getUri devuelve las carpetas con «/» al final: sin quitarla, la carpeta en uso no se reconocía,
+// se borraba como si fuera vieja y al volver a abrir la app volvía a la versión del APK (y pedía actualizar de nuevo).
+const carpetaBase = (p) => String(p).replace(/\/+$/, "");
 async function fijarVersionNativa() {
   try {
-    const { path } = await CAP.WebView.getServerBasePath();
-    if (!/\/bundles\/[^/]+$/.test(String(path))) return; // versión que trae el APK: no hay nada que fijar
+    const base = carpetaBase((await CAP.WebView.getServerBasePath()).path);
+    if (!/\/bundles\/[^/]+$/.test(base)) return; // versión que trae el APK: no hay nada que fijar
     await CAP.WebView.persistServerBasePath();
     const { files } = await CAP.Filesystem.readdir({ path: "bundles", directory: "DATA" });
-    for (const f of files) { const n = f.name || f; if (!String(path).endsWith("/" + n)) await CAP.Filesystem.rmdir({ path: "bundles/" + n, directory: "DATA", recursive: true }).catch(() => {}); }
+    for (const f of files) { const n = f.name || f; if (!base.endsWith("/" + n)) await CAP.Filesystem.rmdir({ path: "bundles/" + n, directory: "DATA", recursive: true }).catch(() => {}); }
   } catch (e) {}
 }
 async function actualizarApp() {
