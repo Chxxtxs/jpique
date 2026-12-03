@@ -2136,7 +2136,7 @@ $("#theme").addEventListener("click", () => { theme = THEMES[(THEMES.indexOf(the
 const h0 = (location.hash || "").slice(1); if (TABS.some(t => t[0] === h0) || h0 === "fuentes") st.tab = h0;
 { const sp = SPOTS.find(s => s.id === st.spot); ctx(sp); st.medio = esMar(sp) ? "mar" : "dulce"; st.dia = idxHoy(datos(sp), nowCL()) ?? 0; }
 /* ---------- Actualizaciones: compara esta versión con version.json publicado en GitHub ---------- */
-const APP_VERSION = "db527c8";
+const APP_VERSION = "47f3001";
 const ACT = { estado: "", nueva: null }; // estado: "", "buscando", "nueva", "al-dia", "sin-conexion", "actualizando"
 async function buscarActualizacion(manual = false) {
   if (ACT.estado === "buscando" || ACT.estado === "actualizando") return;
@@ -2173,16 +2173,16 @@ async function actualizarNativo() {
     await nativoEscribir(new Blob([JSON.stringify(lista)], { type: "application/json" }), `${dir}/archivos.json`, "DATA");
   } catch (e) { CAP.Filesystem.rmdir({ path: dir, directory: "DATA", recursive: true }).catch(() => {}); throw e; }
   const { uri } = await CAP.Filesystem.getUri({ path: dir, directory: "DATA" });
-  try { localStorage.setItem("jpq-persistir", "1"); } catch (e) {}
   await CAP.WebView.setServerBasePath({ path: decodeURIComponent(uri.replace(/^file:\/\//, "")) }); // recarga la app desde la carpeta nueva
 }
-// Al abrir: si la versión nueva cargó bien, queda fija y se borran las anteriores
+// Al abrir: si corre una versión bajada (bundles/...) y cargó bien, queda fija y se borran las anteriores.
+// Se decide por la carpeta en uso y no por una marca en localStorage: esa marca podía perderse al recargar
+// y entonces la app volvía a la versión del APK cada vez que se abría (y pedía actualizar de nuevo).
 async function fijarVersionNativa() {
-  let pend = null; try { pend = localStorage.getItem("jpq-persistir"); localStorage.removeItem("jpq-persistir"); } catch (e) {}
-  if (!pend) return;
   try {
-    await CAP.WebView.persistServerBasePath();
     const { path } = await CAP.WebView.getServerBasePath();
+    if (!/\/bundles\/[^/]+$/.test(String(path))) return; // versión que trae el APK: no hay nada que fijar
+    await CAP.WebView.persistServerBasePath();
     const { files } = await CAP.Filesystem.readdir({ path: "bundles", directory: "DATA" });
     for (const f of files) { const n = f.name || f; if (!String(path).endsWith("/" + n)) await CAP.Filesystem.rmdir({ path: "bundles/" + n, directory: "DATA", recursive: true }).catch(() => {}); }
   } catch (e) {}
