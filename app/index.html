@@ -255,7 +255,7 @@ details > summary::after { margin-left: auto; }
     <button class="icon-btn" id="theme" type="button" aria-label="Cambiar tema"></button>
   </header>
   <main id="view"></main>
-  <p class="foot">Información referencial. La fuente oficial es Sernapesca y Subpesca; revisa la norma antes de salir. Normas verificadas el 5 de octubre de 2026.<br>
+  <p class="foot">Información referencial. La fuente oficial es Sernapesca y Subpesca; revisa la norma antes de salir. Normas verificadas el 3 de diciembre de 2026.<br>
     Viento y temperatura: <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>). Olas: NOAA WaveWatch III vía <a href="https://www.pacioos.hawaii.edu/" target="_blank" rel="noopener">PacIOOS</a>. Mareas: cálculo propio con el mareógrafo del UHSLC más cercano (Arica, Antofagasta, Caldera, Valparaíso, Puerto Montt, Puerto Williams, Juan Fernández o Isla de Pascua), del <a href="https://uhslc.soest.hawaii.edu/" target="_blank" rel="noopener">UHSLC</a>. Sol, luna, estado del mar y actividad de peces: cálculos de la app a partir de esos datos.</p>
 </div>
 
@@ -305,7 +305,7 @@ if (NATIVO) {
     ev.preventDefault(); (CAP.Browser ? CAP.Browser.open({ url: u }) : Promise.reject()).catch(() => window.open(u, "_blank"));
   }, true);
 }
-const VERIFICADO = "5 oct 2026";
+const VERIFICADO = "3 dic 2026";
 const PLANILLA = "https://www.sernapesca.cl/manuales_y_publicaciones/temporadas-de-pesca-recreativa-en-chile/";
 const RES443 = "Res. Ex. N.° 443, de 17-02-2025 (Subpesca)";
 const MAX_MAR = "La suma de todas las especies de la Res. Ex. 443 no puede pasar de 10 ejemplares por jornada.";
@@ -369,7 +369,7 @@ const fmtMD = (m, d) => `${d} de ${MESES[m - 1]}`;
 const fmtD = (dt) => `${DIAS[dt.getDay()]} ${dt.getDate()} de ${MESES[dt.getMonth()]}`;
 const dias = (a, b) => { const n = Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); return n === 1 ? "mañana" : `en ${n} días`; };
 
-/* ---------- Especies (planilla Sernapesca 2026-2027, v. 11-09-2026) ---------- */
+/* ---------- Especies (planilla Sernapesca 2026-2027, v. 04-11-2026) ---------- */
 const ESPECIES = [
   { id: "corvina", nombre: "Corvina", otros: [], sci: "Cilus gilberti", medio: "mar", regla: { t: "veda", v: [10, 1, 11, 30] }, talla: "Sin talla mínima", cuota: "3 por día",
     norma: RES443 + "; D. Ex. N.° 758/2015 (veda); Res. Ex. N.° 2058/2015 (elimina talla mínima)",
@@ -421,13 +421,13 @@ const ESPECIES = [
     notas: ["Mismas reglas de aparejo que la trucha arcoíris."] },
   { id: "pejerrey-cl", nombre: "Pejerrey chileno", otros: [], sci: "Basilichthys australis", medio: "dulce", regla: { t: "temp", v: [12, 16, 8, 15] }, talla: "Sin talla mínima", cuota: "15 por día", norma: "Decreto N.° 211, de 22-10-1984",
     rasgos: ["Cuerpo alargado y translúcido.", "Banda plateada a lo largo del costado."], confunde: [{ id: "pejerrey-ar", como: "El pejerrey argentino es introducido, más grande, y en lagos y embalses se puede pescar todo el año." }],
-    notas: ["Se permite carnada viva."] },
+    notas: ["Se permite carnada viva.", "Ojo: el pejerrey del norte (Basilichthys microlepidotus), el pejerrey Basilichthys semotilus, el cauque del Maule y el cauque del norte están en veda hasta el 5 de octubre de 2046 (D. Ex. Folio DEXE202600181). Si no sabes con seguridad cuál sacaste, devuélvelo vivo."] },
   { id: "pejerrey-ar", nombre: "Pejerrey argentino", otros: [], sci: "Odontesthes bonariensis", medio: "dulce", regla: { t: "temp", v: [12, 16, 8, 15], lagos: true }, talla: "Sin talla mínima", cuota: "73 por día", norma: "Decreto N.° 211, de 22-10-1984",
     rasgos: ["Banda plateada lateral bien marcada.", "Más grande y robusto que el pejerrey chileno."], confunde: [{ id: "pejerrey-cl", como: "El pejerrey chileno es nativo, más pequeño, y su cuota es 15." }],
     notas: ["Se permite carnada viva."] },
   { id: "percatrucha", nombre: "Perca trucha", otros: ["Percatrucha"], sci: "Percichthys trucha", medio: "dulce", regla: { t: "temp", v: [1, 1, 4, 15] }, talla: "Sin talla mínima", cuota: "3 ejemplares o 15 kg", norma: "D.S. N.° 320 de 1981",
     rasgos: ["Especie nativa de cuerpo alto.", "Dorso verdoso oscuro; dos aletas dorsales unidas."], confunde: [],
-    notas: ["Solo señuelo artificial, como en las truchas."] },
+    notas: ["Ojo: la trucha negra (Percichthys melanops), pariente cercana, está en veda hasta el 5 de octubre de 2046 (D. Ex. Folio DEXE202600181). Si no sabes con seguridad cuál sacaste, devuélvela viva.", "Solo señuelo artificial, como en las truchas."] },
 ];
 const SPMAP = Object.fromEntries(ESPECIES.map(s => [s.id, s]));
 const fotos = (sp) => SNAP.fotos[sp.sci] || [];
@@ -1010,7 +1010,7 @@ function ficha(id) {
     ${s.confunde.length ? `<section class="stack"><h3>Se confunde con</h3><div class="list">${s.confunde.map(c => { const o = SPMAP[c.id]; const fo = foto(o); return `<button class="row" data-sp="${o.id}">${fo ? `<img class="thumb" src="${fo.archivo}" alt="">` : `<span class="thumb"></span>`}<span class="txt"><strong>${H(o.nombre)}</strong><span style="white-space:normal">${H(c.como)}</span></span></button>`; }).join("")}</div></section>` : ""}
     ${(s.notas || s.medio === "mar") ? `<section class="stack"><h3>A considerar</h3><ul class="clean">${(s.notas || []).map(n => `<li>${H(n)}</li>`).join("")}${s.medio === "mar" && s.norma.includes("443") ? `<li>${MAX_MAR}</li>` : ""}<li>Prohibido vender lo que pescas en forma recreativa.</li></ul></section>` : ""}
     <section class="card stack" style="gap:6px"><span class="label">Fuente legal</span><p>${H(s.norma)}</p>
-      <p class="small muted">Verificado el ${VERIFICADO} contra la planilla de Sernapesca (versión del 11-09-2026). <a href="${PLANILLA}" target="_blank" rel="noopener">Ver planilla oficial</a></p></section>
+      <p class="small muted">Verificado el ${VERIFICADO} contra la planilla de Sernapesca (versión del 04-11-2026). <a href="${PLANILLA}" target="_blank" rel="noopener">Ver planilla oficial</a></p></section>
   </div>`;
   el.hidden = false; el.scrollTop = 0; document.body.style.overflow = "hidden";
   carruselInit(s);
@@ -1178,9 +1178,10 @@ function vNormas() {
       <details><summary>Zonas donde no se puede pescar</summary><div class="in">
         <p><strong>Estero Ojos de Agua</strong> y sus afluentes (Región de Valparaíso, hasta su llegada al río Juncal): prohibida toda pesca en forma indefinida. <span class="muted">Decreto N.° 421 de 1977.</span></p></div></details>
       <details><summary>Peces nativos de agua dulce protegidos</summary><div class="in">
-        <p>30 especies nativas (bagres, carmelitas, pochas, peladillas, el cauque del Maule, la trucha negra y otras) tienen veda extractiva por 15 años, del 6 de octubre de 2011 al <strong>5 de octubre de 2026</strong>.</p>
-        <div class="callout warn">Según la planilla oficial, esa veda terminaba el 5 de octubre de 2026. Revisa en Subpesca si fue renovada; mientras tanto, lo responsable es devolver cualquier pez nativo.</div>
-        <p class="muted">Decreto Exento N.° 878 de 2011.</p></div></details>
+        <p>Se prohíbe cualquier actividad de pesca de estas 30 especies nativas en todo Chile, del 6 de octubre de 2026 al <strong>5 de octubre de 2046</strong> (20 años). Renueva la veda anterior, que venció el 5 de octubre de 2026.</p>
+        <div class="callout warn">Entre ellas hay dos pejerreyes nativos y dos cauques, que se confunden con el pejerrey chileno y el argentino. Si no sabes con seguridad qué pez sacaste, devuélvelo vivo al agua.</div>
+        <div class="scroll-x"><table class="tbl"><thead><tr><th>Nombre común</th><th>Nombre científico</th></tr></thead><tbody><tr><td>Bagre</td><td class="muted"><em>Diplomystes camposensis</em></td></tr><tr><td>Bagrecito</td><td class="muted"><em>Bullockia maldonadoi</em></td></tr><tr><td>Bagrecito</td><td class="muted"><em>Trichomycterus aerolatus</em></td></tr><tr><td>Bagrecito</td><td class="muted"><em>Trichomycterus chiltoni</em></td></tr><tr><td>Bagrecito</td><td class="muted"><em>Trichomycterus rivulatus</em></td></tr><tr><td>Bagrecito</td><td class="muted"><em>Trichomycterus chungaraensis</em></td></tr><tr><td>Bagrecito</td><td class="muted"><em>Trichomycterus laucaensis</em></td></tr><tr><td>Bagre grande</td><td class="muted"><em>Nematogenys inermis</em></td></tr><tr><td>Carmelita</td><td class="muted"><em>Percilia gillissi</em></td></tr><tr><td>Carmelita de Concepción</td><td class="muted"><em>Percilia irwini</em></td></tr><tr><td>Cauque del Maule</td><td class="muted"><em>Odontesthes mauleanum</em></td></tr><tr><td>Cauque del norte</td><td class="muted"><em>Odontesthes brevianalis</em></td></tr><tr><td>Karachi</td><td class="muted"><em>Orestias agassi</em></td></tr><tr><td>Karachi</td><td class="muted"><em>Orestias ascotanensis</em></td></tr><tr><td>Karachi</td><td class="muted"><em>Orestias chungarensis</em></td></tr><tr><td>Karachi</td><td class="muted"><em>Orestias laucaensis</em></td></tr><tr><td>Karachi</td><td class="muted"><em>Orestias parinacotensis</em></td></tr><tr><td>Lamprea de agua dulce</td><td class="muted"><em>Mordacia lapicida</em></td></tr><tr><td>Pejerrey</td><td class="muted"><em>Basilichthys semotilus</em></td></tr><tr><td>Pejerrey del norte</td><td class="muted"><em>Basilichthys microlepidotus</em></td></tr><tr><td>Peladilla</td><td class="muted"><em>Aplochiton taeniatus</em></td></tr><tr><td>Peladilla</td><td class="muted"><em>Aplochiton zebra</em></td></tr><tr><td>Pocha</td><td class="muted"><em>Cheirodon pisciculus</em></td></tr><tr><td>Pocha de Los Lagos</td><td class="muted"><em>Cheirodon galusdae</em></td></tr><tr><td>Pocha del sur</td><td class="muted"><em>Cheirodon australe</em></td></tr><tr><td>Pochita</td><td class="muted"><em>Cheirodon kiliana</em></td></tr><tr><td>Puye chico</td><td class="muted"><em>Galaxias globiceps</em></td></tr><tr><td>Tollo</td><td class="muted"><em>Diplomystes chilensis</em></td></tr><tr><td>Tollo de agua dulce</td><td class="muted"><em>Diplomystes nahuelbutaensis</em></td></tr><tr><td>Trucha negra</td><td class="muted"><em>Percichthys melanops</em></td></tr></tbody></table></div>
+        <p class="muted">Decreto Exento Folio DEXE202600181, de 6 de octubre de 2026, del Ministerio de Economía (Diario Oficial del 15 de octubre de 2026).</p></div></details>
       <details><summary>Aparejos y venta</summary><div class="in">
         <p>Solo se pueden usar aparejos de uso personal (caña, línea de mano y similares). Lo que pescas en forma recreativa no se puede vender.</p>
         <p class="muted">Decreto N.° 103 de 2012; Ley N.° 20.256.</p></div></details>
@@ -1198,7 +1199,7 @@ function vNormas() {
 const CC_BY = "https://creativecommons.org/licenses/by/4.0/deed.es";
 const FUENTES = [
   { g: "Normas de pesca", items: [
-    { n: "Sernapesca · Medidas de administración de pesca recreativa 2026-2027", d: "Vedas, tallas, cuotas y temporadas de cada especie. Planilla oficial actualizada el 11-09-2026.", l: "Información pública", u: PLANILLA },
+    { n: "Sernapesca · Medidas de administración de pesca recreativa 2026-2027", d: "Vedas, tallas, cuotas y temporadas de cada especie. Planilla oficial actualizada el 04-11-2026.", l: "Información pública", u: PLANILLA },
     { n: "Subpesca · Regulaciones de pesca recreativa", d: "Resoluciones completas (por ejemplo, Res. Ex. N.° 443 de 2025 para la pesca en el mar).", l: "Información pública", u: "https://www.subpesca.cl/portal/normativa/Regulaciones-de-pesca-recreativa/" },
     { n: "Sernapesca · Licencia de pesca recreativa", d: "Requisitos, exenciones y compra de la licencia.", l: "Información pública", u: "https://pescarecreativa.sernapesca.cl" },
   ]},
@@ -2153,7 +2154,7 @@ $("#theme").addEventListener("click", () => { theme = THEMES[(THEMES.indexOf(the
 const h0 = (location.hash || "").slice(1); if (TABS.some(t => t[0] === h0) || h0 === "fuentes") st.tab = h0;
 { const sp = SPOTS.find(s => s.id === st.spot); ctx(sp); st.medio = esMar(sp) ? "mar" : "dulce"; st.dia = idxHoy(datos(sp), nowCL()) ?? 0; }
 /* ---------- Actualizaciones: compara esta versión con version.json publicado en GitHub ---------- */
-const APP_VERSION = "f738b38";
+const APP_VERSION = "e887bbb";
 const ACT = { estado: "", nueva: null }; // estado: "", "buscando", "nueva", "al-dia", "sin-conexion", "actualizando"
 async function buscarActualizacion(manual = false) {
   if (ACT.estado === "buscando" || ACT.estado === "actualizando") return;

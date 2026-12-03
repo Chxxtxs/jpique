@@ -23,14 +23,14 @@ for sci, fotos in sorted(snap["fotos"].items()):
 
 md = f"""# jPique: fuentes, licencias y costos
 
-Registro de dónde sale cada dato de la app. Revisado el 5 de octubre de 2026.
+Registro de dónde sale cada dato de la app. Revisado el 3 de diciembre de 2026.
 **Costo total de mantener la app: $0**, incluso con un aviso de un auspiciador: todas las fuentes permiten uso comercial gratis.
 
 ## Datos
 
 | Dato | Fuente | Licencia o condición | Costo |
 |---|---|---|---|
-| Vedas, tallas, cuotas y temporadas | [Sernapesca: Medidas de administración de pesca recreativa 2026-2027](https://www.sernapesca.cl/manuales_y_publicaciones/temporadas-de-pesca-recreativa-en-chile/) (versión del 11-09-2026) y resoluciones de [Subpesca](https://www.subpesca.cl/portal/normativa/Regulaciones-de-pesca-recreativa/) | Normas públicas. Se usan los datos, no el documento; los textos son propios y cada ficha cita la norma. | $0 |
+| Vedas, tallas, cuotas y temporadas | [Sernapesca: Medidas de administración de pesca recreativa 2026-2027](https://www.sernapesca.cl/manuales_y_publicaciones/temporadas-de-pesca-recreativa-en-chile/) (versión del 04-11-2026) y resoluciones de [Subpesca](https://www.subpesca.cl/portal/normativa/Regulaciones-de-pesca-recreativa/) | Normas públicas. Se usan los datos, no el documento; los textos son propios y cada ficha cita la norma. | $0 |
 | Viento y temperatura | [MET Norway Locationforecast](https://api.met.no/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), uso comercial permitido. Crédito visible en la app. Hay que identificarse (User-Agent) en el script; si la app crece mucho, pide un intermediario con caché. | $0 |
 | Olas (altura y periodo) | [NOAA WaveWatch III vía PacIOOS ERDDAP](https://pae-paha.pacioos.hawaii.edu/erddap/griddap/ww3_global.html) | «The data may be used and redistributed for free». Crédito visible en la app. | $0 |
 | Mareas | Cálculo propio (análisis armónico, paquete utide) con 8 mareógrafos del [UHSLC](https://uhslc.soest.hawaii.edu/): Arica (83), Antofagasta (80), Caldera (88), Valparaíso (81), Puerto Montt (684), Puerto Williams (287), Isla Juan Fernández (21) e Isla de Pascua (22) | Datos abiertos y gratuitos. Cita: Caldwell, P. C., M. A. Merrifield, P. R. Thompson (2015), *Sea level measured by tide gauges from global oceans — the Joint Archive for Sea Level holdings*, NOAA NCEI Accession 0019568. Predicción hasta fines de 2028 en `app/mareas.json` (regenerar con `mareas_chile.py`). Cada lugar usa su estación (por región; Ñuble a Los Ríos usan Valparaíso porque Puerto Montt tiene mareas mucho mayores). Aysén y Magallanes (salvo Puerto Williams) no tienen predicción. | $0 |
