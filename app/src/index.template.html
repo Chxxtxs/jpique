@@ -129,6 +129,14 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .days button b { font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
 .days button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .days button[aria-pressed="true"] small { color: var(--on-accent); opacity: 0.85; }
+.days .dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 4px; background: var(--line); }
+.days .dot.ok { background: var(--ok); } .days .dot.warn { background: var(--warn); } .days .dot.bad { background: var(--bad); }
+.days button[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px var(--on-accent); }
+.days button { position: relative; }
+.vh { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mejor { border: 0; background: none; padding: 0; font: inherit; color: var(--sea); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.recientes { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.recientes button { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
 .chart { width: 100%; height: auto; display: block; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .tbl th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--line); }
@@ -789,12 +797,41 @@ function estadoMar(ola, viento) {
   if (ola >= 1.5 || viento >= 20) return { k: "warn", txt: "Regular", por: ola >= 1.5 ? `olas de ${ola.toFixed(1)} m` : "viento moderado" };
   return { k: "ok", txt: "Bueno", por: "mar y viento tranquilos" };
 }
+// Mejor momento con luz (06:00 a 20:59) de un día: el estado más favorable y su tramo seguido más largo
+const RANGO_ESTADO = { bad: 0, warn: 1, ok: 2 };
+function mejorMomento(D, di, desde = 6) {
+  const horas = [];
+  for (let h = Math.max(6, desde); h <= 20; h++) {
+    const i = di * 24 + h, ola = D.m ? D.m.wave_height[i] : null, vi = D.w.wind[i];
+    if (ola != null || vi != null) horas.push({ h, e: estadoMar(ola, vi), p: (ola ?? 0) / 2.5 + (vi ?? 0) / 35 });
+  }
+  if (!horas.length) return null;
+  const k = horas.reduce((a, x) => RANGO_ESTADO[x.e.k] > RANGO_ESTADO[a] ? x.e.k : a, "bad");
+  let mejor = null, ini = null, prev = null;
+  for (const x of horas) {
+    if (x.e.k !== k) { ini = null; prev = null; continue; }
+    if (ini === null || x.h !== prev + 1) ini = x.h;
+    prev = x.h;
+    if (!mejor || x.h + 1 - ini > mejor.hasta - mejor.desde) mejor = { desde: ini, hasta: x.h + 1 };
+  }
+  const e = horas.find(x => x.h === mejor.desde).e, todo = horas.every(x => x.e.k === k);
+  // Si todo el día tiene el mismo estado, las 3 horas seguidas más tranquilas (menos ola y viento)
+  let calma = null;
+  if (todo) for (let j = 0; j + 2 < horas.length; j++) {
+    if (horas[j + 2].h !== horas[j].h + 2) continue;
+    const p = horas[j].p + horas[j + 1].p + horas[j + 2].p;
+    if (!calma || p < calma.p) calma = { p, desde: horas[j].h, hasta: horas[j].h + 3 };
+  }
+  return { k, txt: e.txt, ...mejor, todo, calma };
+}
+const hh = (h) => String(h).padStart(2, "0") + ":00";
 const rumbo = (deg) => ["N","NE","E","SE","S","SO","O","NO"][Math.round(deg / 45) % 8];
 
 /* ---------- Estado de la app ---------- */
 const st = { tab: "hoy", spot: "valparaiso", dia: 0, hora: null, medio: "mar", q: "" };
-try { const s = JSON.parse(localStorage.getItem("myv") || "{}"); if (s.spot && SPOTS.some(x => x.id === s.spot)) st.spot = s.spot; } catch (e) {}
-const save = () => { try { localStorage.setItem("myv", JSON.stringify({ spot: st.spot })); } catch (e) {} };
+st.rec = [];
+try { const s = JSON.parse(localStorage.getItem("myv") || "{}"); if (s.spot && SPOTS.some(x => x.id === s.spot)) st.spot = s.spot; if (Array.isArray(s.rec)) st.rec = s.rec.filter(id => SPOTS.some(x => x.id === id)).slice(0, 5); } catch (e) {}
+const save = () => { try { localStorage.setItem("myv", JSON.stringify({ spot: st.spot, rec: st.rec })); } catch (e) {} };
 const H = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const $ = (s) => document.querySelector(s);
 
@@ -819,11 +856,73 @@ function nombreDia(D, i, now, corto) {
   if (i === h) return "hoy"; if (h !== null && i === h + 1) return "mañana";
   return corto ? DIAS[d.getDay()] : `el ${DIAS[d.getDay()]} ${d.getDate()}`;
 }
-function diasHTML(D, now, conCoef = false) {
+function diasHTML(D, now, conCoef = false, conEstado = false) {
+  const hoyI = idxHoy(D, now);
   return `<div class="days" role="group" aria-label="Día">${[...Array(7)].map((_, i) => { const d = ymdDate(addDays(D.t0, i)), cf = conCoef && D.ext && D.ext.length ? coefMarea(D, i) : null;
-    return `<button type="button" data-dia="${i}" aria-pressed="${i === st.dia}"><small>${nombreDia(D, i, now, true)}</small><b>${d.getDate()}</b>${cf ? `<small class="num" title="Coeficiente de marea" style="letter-spacing:0">coef ${cf.c}</small>` : ""}</button>`; }).join("")}</div>`;
+    const mm = conEstado && (hoyI === null || i >= hoyI) ? mejorMomento(D, i, i === hoyI ? now.h : 6) : null;
+    const punto = conEstado ? `<i class="dot ${mm ? mm.k : ""}" aria-hidden="true"></i>${mm ? `<span class="vh">, mejor momento: ${mm.txt.toLowerCase()}</span>` : ""}` : "";
+    return `<button type="button" data-dia="${i}" aria-pressed="${i === st.dia}"><small>${nombreDia(D, i, now, true)}</small><b>${d.getDate()}</b>${cf ? `<small class="num" title="Coeficiente de marea" style="letter-spacing:0">coef ${cf.c}</small>` : ""}${punto}</button>`; }).join("")}</div>`;
 }
 const HORAS = [6, 9, 12, 15, 18, 21];
+function mejorHTML(D, di, esHoy, now, cuando) {
+  if (esHoy && now.h > 20) return `<p class="small muted" style="margin-top:6px">Ya no quedan horas con luz hoy. Mira mañana en la tira de días.</p>`;
+  const mm = mejorMomento(D, di, esHoy ? now.h : 6);
+  if (!mm) return "";
+  const tramo = (t) => `<button type="button" class="mejor num" data-hora="${t.desde}">${hh(t.desde)} a ${hh(t.hasta)}</button>`;
+  const quedan = esHoy ? " que quedan" : "";
+  const txt = mm.k === "bad" ? `ninguno, no recomendado en todas las horas con luz${quedan}`
+    : mm.todo ? `${mm.txt.toLowerCase()} todas las horas con luz${quedan}${mm.calma ? `; lo más tranquilo, de ${tramo(mm.calma)}` : ""}`
+    : `${mm.txt.toLowerCase()} de ${tramo(mm)}`;
+  return `<p class="small" style="margin-top:6px"><span class="muted">Mejor momento ${H(cuando.replace(/^el /, ""))}:</span> ${txt}</p>`;
+}
+// Lugares a menos de 150 km, del mismo tipo de agua, con mejor estado ese día que el lugar elegido
+function lugaresMejores(spot, D, di, esHoy, now) {
+  const desde = esHoy ? now.h : 6, mio = mejorMomento(D, di, desde);
+  if (!mio || mio.k === "ok") return [];
+  const t0 = D.t0;
+  // Un lugar sin modelo de olas no se compara con uno que sí lo tiene: solo sabríamos su viento
+  return SPOTS.filter(s => s.id !== spot.id && esMar(s) === esMar(spot) && (!spot.celda || s.celda))
+    .map(s => ({ s, km: distKm(spot.lat, spot.lon, s.lat, s.lon) })).filter(x => x.km <= 150)
+    .map(x => { const Dx = datos(x.s); if (Dx.t0 !== t0) return null; const mm = mejorMomento(Dx, di, desde); return mm && RANGO_ESTADO[mm.k] > RANGO_ESTADO[mio.k] ? { ...x, mm } : null; })
+    .filter(Boolean).sort((a, b) => RANGO_ESTADO[b.mm.k] - RANGO_ESTADO[a.mm.k] || a.km - b.km).slice(0, 3);
+}
+function cercaHTML(spot, D, di, esHoy, now, cuando) {
+  if (esHoy && now.h > 20) return "";
+  const l = lugaresMejores(spot, D, di, esHoy, now); if (!l.length) return "";
+  return `<section class="stack">
+    <div class="sec-head"><h3>Mejor ${esMar(spot) ? "mar" : "condición"} cerca, ${H(cuando.replace(/^el /, ""))}</h3><span class="small muted">a menos de 150 km</span></div>
+    <div class="list">${l.map(x => `<button type="button" class="row" data-lugar="${x.s.id}" data-lugar-dia="${di}"><span class="txt"><strong>${H(x.s.nombre)}</strong><span>${x.mm.todo ? `${x.mm.txt} todo el día` : `${x.mm.txt} de ${hh(x.mm.desde)} a ${hh(x.mm.hasta)}`} · a ${Math.round(x.km)} km</span></span><span class="chip ${x.mm.k}">${x.mm.txt}</span></button>`).join("")}</div>
+    <p class="small muted">Según el pronóstico guardado de cada lugar. Revisa siempre el acceso y la seguridad antes de ir.</p>
+  </section>`;
+}
+// Texto del pronóstico para mandar por WhatsApp u otra app
+function textoPronostico() {
+  const spot = SPOTS.find(s => s.id === st.spot), D = datos(spot), now = nowCL();
+  const hoyI = idxHoy(D, now), di = st.dia, esHoy = di === hoyI, ahora = esHoy && st.hora == null;
+  const hora = ahora ? now.h : (st.hora ?? 9), idx = di * 24 + hora;
+  const ola = D.m ? D.m.wave_height[idx] : null, per = D.m ? D.m.wave_period[idx] : null;
+  const vi = D.w.wind[idx], dir = D.w.dir[idx], temp = D.w.temp[idx], em = estadoMar(ola, vi);
+  const d = ymdDate(addDays(D.t0, di)), cuando = nombreDia(D, di, now, false).replace(/^el /, "");
+  const fecha = `${DIAS[d.getDay()]} ${d.getDate()} ${d.toLocaleDateString("es-CL", { month: "short" }).replace(".", "")}`;
+  const l = [`${spot.nombre} · ${cuando === DIAS[d.getDay()] + " " + d.getDate() ? fecha : `${cuando} (${fecha})`}`];
+  l.push(`${ahora ? "Ahora" : `A las ${hh(hora)}`}: ${em.txt} (${em.por})`);
+  const met = [ola != null ? `ola ${ola.toFixed(1)} m${per != null ? ` cada ${Math.round(per)} s` : ""}` : "", vi != null ? `viento ${Math.round(vi)} km/h${dir != null ? " " + rumbo(dir) : ""}` : "", temp != null ? `${Math.round(temp)}°` : ""].filter(Boolean);
+  if (met.length) l.push(met.join(" · ").replace(/^./, c => c.toUpperCase()));
+  const mm = !(esHoy && now.h > 20) && mejorMomento(D, di, esHoy ? now.h : 6);
+  if (mm && mm.k !== "bad") l.push(`Mejor momento: ${mm.todo ? (mm.calma ? `${hh(mm.calma.desde)} a ${hh(mm.calma.hasta)}` : "todo el día") : `${hh(mm.desde)} a ${hh(mm.hasta)}`}`);
+  if (D.m && !D.sinMarea && D.ext) { const ex = D.ext.filter(e => e.ymd === addDays(D.t0, di)); if (ex.length) l.push("Marea: " + ex.map(e => `${e.tipo.toLowerCase()} ${e.hora}`).join(", ")); }
+  l.push("", "Pronóstico de jPique: https://chxxtxs.github.io/jpique/");
+  return l.join("\n");
+}
+async function compartirPronostico() {
+  const text = textoPronostico(), msg = $("#pron-msg");
+  const say = (t) => { if (msg) { msg.textContent = t; msg.hidden = false; } };
+  try {
+    if (NATIVO) return await CAP.Share.share({ title: "Pronóstico de pesca", text, dialogTitle: "Compartir" });
+    if (navigator.share) return await navigator.share({ title: "Pronóstico de pesca", text });
+    await navigator.clipboard.writeText(text); say("Pronóstico copiado. Pégalo en WhatsApp o donde quieras.");
+  } catch (e) { if (e.name !== "AbortError" && !/cancel/i.test(e.message || "")) say("No se pudo compartir. Toma una captura de pantalla."); }
+}
 function vHoy() {
   const spot = SPOTS.find(s => s.id === st.spot), D = datos(spot), now = nowCL();
   const hoyI = idxHoy(D, now), fuera = hoyI === null, di = st.dia;
@@ -863,11 +962,12 @@ function vHoy() {
       ${badge(D, fuera)}
     </section>
 
-    ${diasHTML(D, now)}
+    ${diasHTML(D, now, false, true)}
 
     <section class="card">
       <div class="verdict">
         <h2 class="mod">${esMar(spot) ? "Estado del mar" : "Condiciones"} ${ahora ? "ahora" : `${cuando} a las ${String(hora).padStart(2, "0")}:00`}</h2><p class="valor">${em.txt}</p><span class="chip ${em.k}">Por ${em.por}</span>
+        ${mejorHTML(D, di, esHoy, now, cuando)}
       </div>
       ${horasHTML}
       <div class="metrics">
@@ -876,7 +976,11 @@ function vHoy() {
         <div class="metric"><span>Temperatura</span><b>${temp != null ? Math.round(temp) + "°" : "—"}</b><span>${temp != null ? "aire" : esHoy && hora < now.h ? "hora ya pasada" : "sin dato"}</span></div>
         ${D.m ? "" : `<div class="metric"><span>Luz</span><b>${D.w.sunrise[di].slice(11)}</b><span>a ${D.w.sunset[di].slice(11)}</span></div>`}
       </div>
+      <button type="button" class="back" data-pron-share style="margin-top:14px;align-self:stretch;width:100%;justify-content:center;padding:10px">${svgI(ICO.compartir, 18)}Compartir este pronóstico</button>
+      <div id="pron-msg" class="callout small info" style="margin-top:10px" hidden></div>
     </section>
+
+    ${cercaHTML(spot, D, di, esHoy, now, cuando)}
 
     ${mareaHTML}
 
@@ -2048,6 +2152,7 @@ const normTxt = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]
 const distKm = (a, b, c, d) => { const r = Math.PI / 180, dp = (c - a) * r, dl = (d - b) * r; const h = Math.sin(dp / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dl / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 function seleccionarLugar(id) {
   const sp = SPOTS.find(s => s.id === id); if (!sp) return;
+  if (st.spot !== id) st.rec = [st.spot, ...st.rec.filter(x => x !== st.spot && x !== id)].slice(0, 5);
   st.spot = id; save(); ctx(sp); st.medio = esMar(sp) ? "mar" : "dulce"; st.tmedio = null; st.hora = null;
   st.dia = idxHoy(datos(sp), nowCL()) ?? 0;
   cerrarFicha(); render(); cargarVivo(sp);
@@ -2056,6 +2161,7 @@ function abrirLugares() {
   mostrarSheet(`${btnVolver("data-close", "Cerrar")}
     <div class="stack" style="gap:6px"><h1 style="font-size:28px">¿Dónde pescas?</h1><span class="label">Lugar de pesca</span>
       <p class="muted small">Elige cualquier lugar de Chile, de Arica a Magallanes. No tiene que ser donde estás ahora.</p></div>
+    ${st.rec.length ? `<div class="stack" style="gap:6px"><span class="small muted">Recientes</span><div class="recientes">${st.rec.map(id => SPOTS.find(s => s.id === id)).filter(Boolean).map(s => `<button type="button" data-lugar="${s.id}">${H(s.nombre)}</button>`).join("")}</div></div>` : ""}
     <label class="search">${svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 18)}<input id="lug-q" type="search" placeholder="Busca un lugar o una región" autocomplete="off" aria-label="Buscar lugar"></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <div class="seg" role="group" aria-label="Tipo de lugar">${[["todos", "Todos"], ["mar", "Mar"], ["dulce", "Agua dulce"]].map(([k, l]) => `<button type="button" data-lug-medio="${k}" aria-pressed="${LUG.medio === k}">${l}</button>`).join("")}</div>
@@ -2088,10 +2194,11 @@ function cercaDeMi() {
   }, () => say("No pudimos obtener tu ubicación. Revisa el permiso de ubicación o elige el lugar en la lista.", "warn"), { timeout: 12000, maximumAge: 600000 });
 }
 document.addEventListener("click", (ev) => {
-  const t = ev.target.closest("[data-tab],[data-go],[data-sp],[data-dia],[data-hora],[data-medio],[data-close],[data-car],[data-lic],[data-lic-save],[data-lic-del],[data-lic-del-ok],[data-lic-del-no],[data-cap-new],[data-cap],[data-cap-share],[data-cap-dl],[data-cap-del],[data-cap-del-ok],[data-cap-backup],[data-foto-quitar],[data-instalar],[data-carp-new],[data-carp],[data-carp-save],[data-carp-edit],[data-carp-del],[data-carp-del-todo],[data-carp-del-solo],[data-carp-share],[data-carp-dl],[data-foto],[data-foto-share],[data-foto-dl],[data-foto-del],[data-foto-del-ok],[data-actualizar],[data-buscar-act],[data-ruleta],[data-girar],[data-permiso-share],[data-tmedio],[data-lugares],[data-lugar],[data-lug-medio],[data-lug-geo]"); if (!t) return;
+  const t = ev.target.closest("[data-tab],[data-go],[data-sp],[data-dia],[data-hora],[data-medio],[data-close],[data-car],[data-lic],[data-lic-save],[data-lic-del],[data-lic-del-ok],[data-lic-del-no],[data-cap-new],[data-cap],[data-cap-share],[data-cap-dl],[data-cap-del],[data-cap-del-ok],[data-cap-backup],[data-foto-quitar],[data-instalar],[data-carp-new],[data-carp],[data-carp-save],[data-carp-edit],[data-carp-del],[data-carp-del-todo],[data-carp-del-solo],[data-carp-share],[data-carp-dl],[data-foto],[data-foto-share],[data-foto-dl],[data-foto-del],[data-foto-del-ok],[data-actualizar],[data-buscar-act],[data-ruleta],[data-girar],[data-permiso-share],[data-tmedio],[data-lugares],[data-lugar],[data-lug-medio],[data-lug-geo],[data-pron-share]"); if (!t) return;
   const d = t.dataset;
   if (d.lugares !== undefined) return abrirLugares();
-  if (d.lugar) return seleccionarLugar(d.lugar);
+  if (d.lugar) { seleccionarLugar(d.lugar); if (d.lugarDia) { st.dia = +d.lugarDia; render(); scrollTo(0, 0); } return; }
+  if (d.pronShare !== undefined) return compartirPronostico();
   if (d.lugMedio) { LUG.medio = d.lugMedio; return abrirLugares(); }
   if (d.lugGeo !== undefined) return cercaDeMi();
   if (d.ruleta !== undefined) return abrirRuleta();
