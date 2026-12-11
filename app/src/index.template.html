@@ -786,8 +786,29 @@ function actividadHTML(spot, D, di, horaSel, nowH) {
   </section>`;
 }
 
-function estadoMar(ola, viento) {
+// Marejada: fuerza del oleaje según altura y periodo. Energía que llega a la costa ≈ 0,49 · altura² · periodo (kW por metro).
+// Con el mismo alto, una ola de periodo largo trae mucha más fuerza y sube más por las rocas.
+function nivelMarejada(ola, per) {
+  if (ola == null) return null;
+  const p = 0.49 * ola * ola * (per ?? 8);
+  // Umbrales: el mar de fondo normal de Chile central (1,5 a 2 m cada 12 a 15 s) queda bajo 25 kW/m
+  if (p >= 80 || ola >= 4) return 3;
+  if (p >= 45 || ola >= 3) return 2;
+  if (p >= 25 || (per >= 16 && ola >= 1.5)) return 1;
+  return 0;
+}
+const MAREJADA = [
+  { k: "ok", txt: "Sin marejada" },
+  { k: "warn", txt: "Oleaje con fuerza" },
+  { k: "bad", txt: "Marejada" },
+  { k: "bad", txt: "Marejada fuerte" },
+];
+const olaTxt = (ola, per) => `${ola.toFixed(1)} m${per != null ? ` cada ${Math.round(per)} s` : ""}`;
+function estadoMar(ola, viento, per = null) {
   if (viento == null && ola == null) return { k: "warn", txt: "Sin datos", por: "falta de pronóstico para esta hora" };
+  const mj = nivelMarejada(ola, per);
+  if (mj >= 2) return { k: "bad", txt: "No recomendado", por: `${MAREJADA[mj].txt.toLowerCase()} (${olaTxt(ola, per)})`, mj };
+  if (mj === 1 && !(viento >= 35)) return { k: "warn", txt: "Regular", por: `oleaje con fuerza (${olaTxt(ola, per)})`, mj };
   if (ola == null) {
     if (viento >= 35) return { k: "bad", txt: "No recomendado", por: "viento fuerte" };
     if (viento >= 20) return { k: "warn", txt: "Regular", por: "viento moderado" };
@@ -803,7 +824,7 @@ function mejorMomento(D, di, desde = 6) {
   const horas = [];
   for (let h = Math.max(6, desde); h <= 20; h++) {
     const i = di * 24 + h, ola = D.m ? D.m.wave_height[i] : null, vi = D.w.wind[i];
-    if (ola != null || vi != null) horas.push({ h, e: estadoMar(ola, vi), p: (ola ?? 0) / 2.5 + (vi ?? 0) / 35 });
+    if (ola != null || vi != null) horas.push({ h, e: estadoMar(ola, vi, D.m ? D.m.wave_period[i] : null), p: (ola ?? 0) / 2.5 + (vi ?? 0) / 35 });
   }
   if (!horas.length) return null;
   const k = horas.reduce((a, x) => RANGO_ESTADO[x.e.k] > RANGO_ESTADO[a] ? x.e.k : a, "bad");
@@ -875,7 +896,58 @@ function mejorHTML(D, di, esHoy, now, cuando) {
     : `${mm.txt.toLowerCase()} de ${tramo(mm)}`;
   return `<p class="small" style="margin-top:6px"><span class="muted">Mejor momento ${H(cuando.replace(/^el /, ""))}:</span> ${txt}</p>`;
 }
+// Tarjeta de marejadas: lo más fuerte del día elegido, lo que viene en los próximos días y qué hacer
+const AVISO_ARMADA = "https://sitport.directemar.cl/#/marejada";
+function marejadaHTML(spot, D, di, esHoy, now, cuando) {
+  if (!esMar(spot) || !D.m) return "";
+  const nivel = (i) => nivelMarejada(D.m.wave_height[i], D.m.wave_period[i]);
+  const hoyI = idxHoy(D, now), ini = hoyI === null ? 0 : hoyI * 24 + now.h, fin = 7 * 24;
+  // Lo más fuerte del día elegido
+  let pico = null;
+  for (let i = di * 24 + (esHoy ? now.h : 0); i < di * 24 + 24; i++) {
+    const n = nivel(i); if (n == null) continue;
+    const pot = D.m.wave_height[i] ** 2 * (D.m.wave_period[i] ?? 8);
+    if (!pico || pot > pico.pot) pico = { i, n, pot, ola: D.m.wave_height[i], per: D.m.wave_period[i] };
+  }
+  if (!pico) return "";
+  const nd = Math.max(...[...Array(24)].map((_, h) => di * 24 + h).filter(i => !esHoy || i >= ini).map(i => nivel(i) ?? 0));
+  const M = MAREJADA[nd], cuandoC = cuando.replace(/^el /, "");
+  const momento = (i) => { const d = Math.floor(i / 24); return `${nombreDia(D, d, now, false)} a las ${hh(i % 24)}`; };
+  // Lo que viene: si hay marejada ahora, hasta cuándo dura; si no, cuándo llega la próxima
+  let viene = "";
+  const fuerte = (i) => (nivel(i) ?? 0) >= 2;
+  if (hoyI !== null && ini < fin) {
+    if (fuerte(ini)) {
+      let j = ini; while (j < fin && (fuerte(j) || nivel(j) == null)) j++;
+      viene = j < fin ? `Hay marejada ahora. Según el modelo, baja ${momento(j)}.` : "Hay marejada ahora y sigue al menos hasta el final del pronóstico.";
+    } else {
+      let j = ini; while (j < fin && !fuerte(j)) j++;
+      if (j < fin) {
+        let k = j, max = j; while (k < fin && (fuerte(k) || nivel(k) == null)) { const f = (x) => (D.m.wave_height[x] ?? 0) ** 2 * (D.m.wave_period[x] ?? 8); if (f(k) > f(max)) max = k; k++; }
+        viene = `Se viene marejada desde ${momento(j)}. Lo más fuerte, ${olaTxt(D.m.wave_height[max], D.m.wave_period[max])} ${momento(max)}.`;
+      } else viene = "No se ve marejada en los próximos días.";
+    }
+  }
+  const tips = [];
+  if (nd >= 2) tips.push(spot.tipo === "roquerío" ? "No pesques en el roquerío: las olas pueden pasar por encima de rocas que hace un rato estaban secas." : "Pesca lejos de donde revientan las olas: el mar puede entrar mucho más que lo normal.");
+  else if (nd === 1) tips.push("Pesca desde un lugar alto y seco, con una salida fácil, y no le des la espalda al mar.");
+  if (nd >= 1 && pico.per >= 14) tips.push(`Son olas largas (${Math.round(pico.per)} s): cada varios minutos llega una serie mucho más grande que las demás.`);
+  if (nd >= 1 && !D.sinMarea && D.ext) { const ahoraT = (Date.now() - medianocheCL(D.t0)) / 3.6e6, pl = D.ext.filter(e => e.ymd === addDays(D.t0, di) && e.tipo === "Pleamar" && !(esHoy && e.t < ahoraT)); if (pl.length) tips.push(`Con la pleamar (${pl.map(e => e.hora).join(" y ")}) el agua llega más arriba: es el momento más peligroso.`); }
+  return `<section class="card stack">
+    <div class="sec-head"><h2 class="mod">Marejadas</h2><span class="chip ${M.k}">${M.txt}</span></div>
+    <p class="valor md">${nd === 0 ? `Sin marejada ${H(cuandoC)}` : `${M.txt} ${H(cuandoC)}`}</p>
+    <p class="small muted" style="margin-top:-8px">Lo más fuerte ${H(cuandoC)}: <span class="num" style="color:var(--fg)">${olaTxt(pico.ola, pico.per)}</span> a las <span class="num">${hh(pico.i % 24)}</span></p>
+    ${viene ? `<p class="small">${H(viene)}</p>` : ""}
+    ${tips.length ? `<div class="callout ${nd >= 2 ? "bad" : "warn"} small stack" style="gap:6px">${tips.map(t => `<span>${H(t)}</span>`).join("")}</div>` : ""}
+    <div class="list">
+      <a class="row" href="${AVISO_ARMADA}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="txt"><strong>Aviso oficial de marejadas</strong><span>Armada de Chile (Directemar)</span></span><span style="color:var(--muted);flex:none">${CHEV}</span></a>
+      <a class="row" href="tel:137" style="text-decoration:none;color:inherit"><span class="txt"><strong>Emergencias marítimas: 137</strong><span>Armada de Chile · si ves a alguien en peligro en el mar</span></span><span style="color:var(--muted);flex:none">${CHEV}</span></a>
+    </div>
+    <p class="small muted">Estimación de jPique con el modelo de olas mar adentro de NOAA: en la orilla la ola puede ser más grande o más chica. Si la Armada tiene un aviso vigente para tu zona, manda el aviso.</p>
+  </section>`;
+}
 // Lugares a menos de 150 km, del mismo tipo de agua, con mejor estado ese día que el lugar elegido
+const conOlas = (D, di) => !!D.m && D.m.wave_height.slice(di * 24, di * 24 + 24).some(x => x != null);
 function lugaresMejores(spot, D, di, esHoy, now) {
   const desde = esHoy ? now.h : 6, mio = mejorMomento(D, di, desde);
   if (!mio || mio.k === "ok") return [];
@@ -883,7 +955,10 @@ function lugaresMejores(spot, D, di, esHoy, now) {
   // Un lugar sin modelo de olas no se compara con uno que sí lo tiene: solo sabríamos su viento
   return SPOTS.filter(s => s.id !== spot.id && esMar(s) === esMar(spot) && (!spot.celda || s.celda))
     .map(s => ({ s, km: distKm(spot.lat, spot.lon, s.lat, s.lon) })).filter(x => x.km <= 150)
-    .map(x => { const Dx = datos(x.s); if (Dx.t0 !== t0) return null; const mm = mejorMomento(Dx, di, desde); return mm && RANGO_ESTADO[mm.k] > RANGO_ESTADO[mio.k] ? { ...x, mm } : null; })
+    .map(x => { const Dx = datos(x.s); if (Dx.t0 !== t0) return null;
+      // Si aquí hay olas, el otro lugar también tiene que tenerlas ese día: sin olas solo sabríamos su viento
+      if (conOlas(D, di) && !conOlas(Dx, di)) return null;
+      const mm = mejorMomento(Dx, di, desde); return mm && RANGO_ESTADO[mm.k] > RANGO_ESTADO[mio.k] ? { ...x, mm } : null; })
     .filter(Boolean).sort((a, b) => RANGO_ESTADO[b.mm.k] - RANGO_ESTADO[a.mm.k] || a.km - b.km).slice(0, 3);
 }
 function cercaHTML(spot, D, di, esHoy, now, cuando) {
@@ -901,7 +976,7 @@ function textoPronostico() {
   const hoyI = idxHoy(D, now), di = st.dia, esHoy = di === hoyI, ahora = esHoy && st.hora == null;
   const hora = ahora ? now.h : (st.hora ?? 9), idx = di * 24 + hora;
   const ola = D.m ? D.m.wave_height[idx] : null, per = D.m ? D.m.wave_period[idx] : null;
-  const vi = D.w.wind[idx], dir = D.w.dir[idx], temp = D.w.temp[idx], em = estadoMar(ola, vi);
+  const vi = D.w.wind[idx], dir = D.w.dir[idx], temp = D.w.temp[idx], em = estadoMar(ola, vi, per);
   const d = ymdDate(addDays(D.t0, di)), cuando = nombreDia(D, di, now, false).replace(/^el /, "");
   const fecha = `${DIAS[d.getDay()]} ${d.getDate()} ${d.toLocaleDateString("es-CL", { month: "short" }).replace(".", "")}`;
   const l = [`${spot.nombre} · ${cuando === DIAS[d.getDay()] + " " + d.getDate() ? fecha : `${cuando} (${fecha})`}`];
@@ -933,7 +1008,7 @@ function vHoy() {
   const cuando = nombreDia(D, di, now, false);
   const ola = D.m ? D.m.wave_height[idx] : null, per = D.m ? D.m.wave_period[idx] : null;
   const vi = D.w.wind[idx], dir = D.w.dir[idx], temp = D.w.temp[idx];
-  const em = estadoMar(ola, vi);
+  const em = estadoMar(ola, vi, per);
   const medio = esMar(spot) ? "mar" : "dulce";
   const lista = ESPECIES.filter(s => s.medio === medio).map(s => ({ s, e: estado(s, hoyDate, spot.tipo) }));
   const cerradas = lista.filter(x => x.e.k === "bad"), devol = lista.filter(x => x.e.k === "warn");
@@ -979,6 +1054,8 @@ function vHoy() {
       <button type="button" class="back" data-pron-share style="margin-top:14px;align-self:stretch;width:100%;justify-content:center;padding:10px">${svgI(ICO.compartir, 18)}Compartir este pronóstico</button>
       <div id="pron-msg" class="callout small info" style="margin-top:10px" hidden></div>
     </section>
+
+    ${marejadaHTML(spot, D, di, esHoy, now, cuando)}
 
     ${cercaHTML(spot, D, di, esHoy, now, cuando)}
 
@@ -1789,7 +1866,7 @@ function ruletaCondiciones() {
   const spot = SPOTS.find(s => s.id === st.spot), D = datos(spot), now = nowCL();
   const di = st.dia, esH = di === idxHoy(D, now), hora = st.hora ?? (esH ? now.h : 9), idx = di * 24 + hora;
   const A = actividad(spot, D, di), top = [...A.horas].sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0) / 400;
-  const em = estadoMar(D.m ? D.m.wave_height[idx] : null, D.w.wind[idx]), cf = D.m ? coefMarea(D, di) : null;
+  const em = estadoMar(D.m ? D.m.wave_height[idx] : null, D.w.wind[idx], D.m ? D.m.wave_period[idx] : null), cf = D.m ? coefMarea(D, di) : null;
   const factor = { ok: 1, warn: 0.7, bad: 0.4 }[em.k] || 0.7, tope = esMar(spot) ? 10 : 5;
   let max = Math.round(2 + 8 * Math.min(1, top * 1.3) * factor) + (cf && cf.c >= 90 ? 1 : 0);
   max = Math.max(1, Math.min(tope, max));
