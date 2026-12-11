@@ -64,13 +64,15 @@ def ms(iso):
 
 LIMITE_S = 420  # tope total para consultar servidores externos; lo que falte se completa con el pronóstico guardado
 INICIO = time.time()
+TOPE = {"hasta": INICIO + LIMITE_S}  # cada etapa (olas, viento) fija su propio tope para que una lenta no deje sin tiempo a la otra
+PUBLICADA = "https://chxxtxs.github.io/jpique/index.html"
 
 
 def get_ua(url, timeout=40, intentos=2):
     """Descarga JSON con reintentos: los servidores gratuitos a veces tardan o responden 503."""
     ultimo = None
     for i in range(intentos):
-        if time.time() - INICIO > LIMITE_S:
+        if time.time() > min(TOPE["hasta"], INICIO + LIMITE_S):
             raise TimeoutError("se agotó el tiempo total de consultas")
         try:
             req = urllib.request.Request(url, headers=AGENTE)
@@ -122,19 +124,67 @@ def compacto(base, tiempos, **series):
     return {"b": base, "t": [round((t - base) / 60000) for t in tiempos], **series}
 
 
+def snapshot_publicado():
+    """Pronóstico que va dentro de la app publicada ayer. Si hoy falla una descarga, sirve de respaldo:
+    trae 6 de los 7 días que vienen, mucho mejor que el snapshot.json del repo, que puede tener meses."""
+    import re
+    req = urllib.request.Request(PUBLICADA, headers=AGENTE)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        html = r.read().decode("utf-8")
+    m = re.search(r'<script[^>]*id="snapshot"[^>]*>(.*?)</script>', html, re.S)
+    return json.loads(m.group(1).replace("<\\/", "</")) if m else None
+
+
 def actualizar(snap):
     try:
-        celdas = celdas_oceano()
-        print("celdas de mar:", len(celdas))
+        pub = snapshot_publicado()
+        if pub and pub.get("generado", "") > snap.get("generado", ""):
+            for k in ("crudo", "olas", "spots"):
+                if pub.get(k):
+                    snap[k] = pub[k]
+            print("respaldo: pronóstico de la app publicada del", pub.get("generado"))
     except Exception as e:
-        celdas = []
-        print("No se pudieron leer las celdas del modelo de olas:", e)
+        print("No se pudo leer la app publicada (se usa snapshot.json):", e)
+    # Las celdas de mar del modelo solo cambian si se agrega un lugar: no vale la pena pedirlas todos los días (la consulta tarda minutos)
+    previos = {s["id"] for s in snap.get("spots", [])}
+    celdas = []
+    if any(l[0] not in previos for l in LUGARES):
+        try:
+            TOPE["hasta"] = time.time() + 150
+            celdas = celdas_oceano()
+            print("celdas de mar:", len(celdas))
+        except Exception as e:
+            print("No se pudieron leer las celdas del modelo de olas:", e)
     snap["spots"] = armar_lugares(snap, celdas)
     crudo = snap.get("crudo", {})
     olas = snap.get("olas", {})
     desde = (datetime.now(timezone.utc) - timedelta(hours=30)).strftime("%Y-%m-%dT%H:00:00Z")
     nuevas = {}
     fallos = 0
+    nuevas_olas = {}
+
+    def olas_de(c):
+        sel = f"[({desde}):1:(last)][(0.0)][({c[0]})][({c[1]})]"
+        rows = get_ua(OLAS + urllib.parse.quote(f"Thgt{sel},Tper{sel}"), 60)["table"]["rows"]
+        t = [ms(r[0]) for r in rows]
+        return compacto(t[0], t, hs=[None if r[4] is None else round(r[4], 2) for r in rows], tp=[None if r[5] is None else round(r[5], 1) for r in rows])
+
+    # Primero las olas (el servidor de NOAA es el lento), con su propio tope de tiempo
+    from concurrent.futures import ThreadPoolExecutor
+    TOPE["hasta"] = time.time() + 240
+    celdas_uso = sorted({tuple(s["celda"]) for s in snap["spots"] if s.get("celda")})
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futuros = [(c, ex.submit(olas_de, c)) for c in celdas_uso]
+        for c, f in futuros:
+            clave = f"{c[0]:g},{c[1]:g}"  # igual que celda.join(",") en la app
+            try:
+                nuevas_olas[clave] = f.result()
+            except Exception as e:
+                fallos += 1
+                print("  sin olas nuevas para", clave, "->", e)
+    olas.update(nuevas_olas)
+    # Después el viento de MET Norway, con el tiempo que quede
+    TOPE["hasta"] = INICIO + LIMITE_S
     for s in snap["spots"]:
         try:
             ts = get_ua(MET.format(lat=s["lat"], lon=s["lon"]))["properties"]["timeseries"]
@@ -148,26 +198,6 @@ def actualizar(snap):
             print("  sin pronóstico nuevo para", s["id"], "->", e)
         time.sleep(0.25)
     crudo.update(nuevas)
-    nuevas_olas = {}
-
-    def olas_de(c):
-        sel = f"[({desde}):1:(last)][(0.0)][({c[0]})][({c[1]})]"
-        rows = get_ua(OLAS + urllib.parse.quote(f"Thgt{sel},Tper{sel}"))["table"]["rows"]
-        t = [ms(r[0]) for r in rows]
-        return compacto(t[0], t, hs=[None if r[4] is None else round(r[4], 2) for r in rows], tp=[None if r[5] is None else round(r[5], 1) for r in rows])
-
-    from concurrent.futures import ThreadPoolExecutor
-    celdas_uso = sorted({tuple(s["celda"]) for s in snap["spots"] if s.get("celda")})
-    with ThreadPoolExecutor(max_workers=6) as ex:
-        futuros = [(c, ex.submit(olas_de, c)) for c in celdas_uso]
-        for c, f in futuros:
-            clave = f"{c[0]:g},{c[1]:g}"  # igual que celda.join(",") en la app
-            try:
-                nuevas_olas[clave] = f.result()
-            except Exception as e:
-                fallos += 1
-                print("  sin olas nuevas para", clave, "->", e)
-    olas.update(nuevas_olas)
     en_uso = {f"{s['celda'][0]:g},{s['celda'][1]:g}" for s in snap["spots"] if s.get("celda")}
     ids = {s["id"] for s in snap["spots"]}
     snap["crudo"] = {k: v for k, v in crudo.items() if k in ids and "b" in v}  # descarta el formato antiguo

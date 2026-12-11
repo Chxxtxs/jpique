@@ -135,6 +135,15 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .days button { position: relative; }
 .vh { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mejor { border: 0; background: none; padding: 0; font: inherit; color: var(--sea); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.semana { display: grid; grid-template-columns: 52px repeat(15, 1fr); gap: 2px; align-items: center; }
+.semana .dl { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.semana .hl { font-size: 10px; color: var(--muted); text-align: left; font-variant-numeric: tabular-nums; }
+.semana button { height: 22px; border: 0; border-radius: 3px; padding: 0; cursor: pointer; background: var(--line); opacity: .35; }
+.semana button.ok { background: var(--ok); opacity: .85; } .semana button.warn { background: var(--warn); opacity: .85; } .semana button.bad { background: var(--bad); opacity: .85; }
+.semana button.pasada { opacity: .2; }
+.semana button[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 1px; opacity: 1; }
+.semana-ley { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.semana-ley i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 .recientes { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .recientes button { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
 .chart { width: 100%; height: auto; display: block; }
@@ -896,6 +905,30 @@ function mejorHTML(D, di, esHoy, now, cuando) {
     : `${mm.txt.toLowerCase()} de ${tramo(mm)}`;
   return `<p class="small" style="margin-top:6px"><span class="muted">Mejor momento ${H(cuando.replace(/^el /, ""))}:</span> ${txt}</p>`;
 }
+// Semana de un vistazo: estado del mar de cada hora con luz (06 a 20) de los 7 días. Tocar una celda abre ese día y hora.
+function semanaHTML(spot, D, now, diSel, horaSel) {
+  const hoyI = idxHoy(D, now), HS = [...Array(15)].map((_, i) => i + 6);
+  let algun = false;
+  const filas = [...Array(7)].map((_, di) => {
+    const celdas = HS.map(h => {
+      const i = di * 24 + h, ola = D.m ? D.m.wave_height[i] : null, vi = D.w.wind[i];
+      const pasada = hoyI !== null && (di < hoyI || (di === hoyI && h < now.h));
+      const e = !pasada && (ola != null || vi != null) ? estadoMar(ola, vi, D.m ? D.m.wave_period[i] : null) : null;
+      if (e) algun = true;
+      const nom = `${nombreDia(D, di, now, false)} a las ${hh(h)}: ${pasada ? "ya pasó" : e ? `${e.txt.toLowerCase()}, por ${e.por}` : "sin dato"}`;
+      return `<button type="button" class="${e ? e.k : ""}${pasada ? " pasada" : ""}" data-dia="${di}" data-hora="${h}" aria-pressed="${di === diSel && h === horaSel}" aria-label="${H(nom)}" title="${H(nom)}"></button>`;
+    }).join("");
+    const d = ymdDate(addDays(D.t0, di));
+    return `<span class="dl">${di === hoyI ? "hoy" : DIAS[d.getDay()]} <span class="num">${d.getDate()}</span></span>${celdas}`;
+  }).join("");
+  if (!algun) return "";
+  const cab = `<span></span>${HS.map(h => `<span class="hl">${h % 3 === 0 ? String(h).padStart(2, "0") : ""}</span>`).join("")}`;
+  return `<section class="card stack">
+    <div class="sec-head"><h2 class="mod">Semana de un vistazo</h2><span class="small muted">horas con luz</span></div>
+    <div class="semana" role="group" aria-label="Estado del mar por día y hora">${cab}${filas}</div>
+    <div class="semana-ley"><span><i style="background:var(--ok)"></i>Bueno</span><span><i style="background:var(--warn)"></i>Regular</span><span><i style="background:var(--bad)"></i>No recomendado</span></div>
+  </section>`;
+}
 // Tarjeta de marejadas: lo más fuerte del día elegido, lo que viene en los próximos días y qué hacer
 const AVISO_ARMADA = "https://sitport.directemar.cl/#/marejada";
 function marejadaHTML(spot, D, di, esHoy, now, cuando) {
@@ -1056,6 +1089,8 @@ function vHoy() {
     </section>
 
     ${marejadaHTML(spot, D, di, esHoy, now, cuando)}
+
+    ${semanaHTML(spot, D, now, di, hora)}
 
     ${cercaHTML(spot, D, di, esHoy, now, cuando)}
 
